@@ -9,6 +9,8 @@ HTML / CSS / JavaScript natifs, **sans build ni dépendance** : les fichiers se 
 tels quels depuis le LittleFS de l'ESP32. La vue 3D utilise WebGL 2 ; sans WebGL 2,
 une vue ASCII de repli s'affiche et le reste de la supervision fonctionne.
 
+**Démo en ligne : <https://gsea2f.vercel.app>**
+
 ---
 
 ## 1. Structure de la page
