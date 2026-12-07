@@ -19,15 +19,15 @@ vue ASCII de repli s'affiche et le reste de la supervision fonctionne.
 
 **Démo en ligne : <https://gsea2f.vercel.app>**
 
-![Banc d'essai et télémétrie](docs/apercu-banc.png)
+![Banc d'essai et télémétrie](docs/apercu-banc.webp)
 
 | Télémétrie — panneaux Grafana | Labo 3D plein écran |
 | --- | --- |
-| ![Télémétrie](docs/apercu-grafana.png) | ![Labo 3D](docs/apercu-lab.png) |
+| ![Télémétrie](docs/apercu-grafana.webp) | ![Labo 3D](docs/apercu-lab.webp) |
 
 Vue mobile (390 px) :
 
-<img src="docs/apercu-mobile.png" alt="Vue mobile de la supervision" width="300">
+<img src="docs/apercu-mobile.webp" alt="Vue mobile de la supervision" width="300">
 
 ---
 
@@ -369,13 +369,15 @@ section **[04]** de l'interface (`[■]` = élément modélisé en 3D).
 ## 11. Fichiers et développement
 
 ```
-index.html    structure : vue d'ensemble + labo 3D
-styles.css    design system graphite/ambre, panneaux Grafana, terminaux ASCII
-scene3d.js    moteur WebGL 2 porté de smg-3d-lab.html (API SMG3D.create)
-app.js        simulation, seuils, GRAFCET, Grafana, séries, sources, labo
-README.md     ce document
-docs/         guide ESP32 d'origine, avec ses diagrammes UML (anglais)
-_archive/     v1 de l'interface et smg-3d-lab.html d'origine
+index.html           structure : vue d'ensemble + labo 3D
+styles.css           design system graphite/ambre, panneaux Grafana, terminaux ASCII
+scene3d.js           moteur WebGL 2 porté de smg-3d-lab.html (API SMG3D.create)
+app.js               simulation, seuils, GRAFCET, Grafana, séries, sources, labo
+manifest.webmanifest nom, icônes et couleur de thème pour l'écran d'accueil
+assets/              logo : favicon, icône iOS, icônes 192/512 et version maskable
+README.md            ce document
+docs/                guide ESP32 d'origine, avec ses diagrammes UML (anglais)
+_archive/            v1 de l'interface et smg-3d-lab.html d'origine
 ```
 
 - **Aucune étape de build** : modifier un fichier puis recharger la page suffit.

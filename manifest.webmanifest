@@ -1,0 +1,16 @@
+{
+  "name": "Smart Motor Guardian — Supervision moteur",
+  "short_name": "Smart Motor",
+  "description": "Supervision temps réel du banc Smart Motor Guardian : vue 3D, tableau de bord Grafana, synoptique et GRAFCET.",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "background_color": "#070a0c",
+  "theme_color": "#070a0c",
+  "lang": "fr",
+  "icons": [
+    { "src": "assets/logo-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "assets/logo-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "assets/logo-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
