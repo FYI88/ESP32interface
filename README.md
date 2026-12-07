@@ -21,9 +21,13 @@ vue ASCII de repli s'affiche et le reste de la supervision fonctionne.
 
 ![Banc d'essai et télémétrie](docs/apercu-banc.png)
 
-| Télémétrie — panneaux Grafana | Labo 3D plein écran | Vue mobile (390 px) |
-| --- | --- | --- |
-| ![Télémétrie](docs/apercu-grafana.png) | ![Labo 3D](docs/apercu-lab.png) | ![Vue mobile](docs/apercu-mobile.png) |
+| Télémétrie — panneaux Grafana | Labo 3D plein écran |
+| --- | --- |
+| ![Télémétrie](docs/apercu-grafana.png) | ![Labo 3D](docs/apercu-lab.png) |
+
+Vue mobile (390 px) :
+
+<img src="docs/apercu-mobile.png" alt="Vue mobile de la supervision" width="300">
 
 ---
 
