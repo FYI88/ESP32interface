@@ -1,0 +1,144 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Smart Motor Guardian · ESP32 guide</title>
+<style>
+:root{--bg:#fbfbf9;--tx:#1d2125;--mut:#5b6670;--ln:#d9dde1;--pn:#f1f3f5;--ac:#0f6e56;--font:"Segoe UI",Inter,system-ui,sans-serif;--mono:ui-monospace,Menlo,Consolas,monospace;color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root{--bg:#14171b;--tx:#e6e9ec;--mut:#9aa5b0;--ln:#2d343b;--pn:#1c2025;--ac:#5dcaa5}}
+*{box-sizing:border-box}html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.65 var(--font);padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+main{max-width:760px;margin:0 auto;padding:32px 20px 64px}
+h1{font:600 28px/1.2 var(--font);margin:0 0 8px}h2{font:600 20px/1.3 var(--font);margin:40px 0 10px;padding-top:12px;border-top:1px solid var(--ln)}h3{font:600 16px var(--font);margin:22px 0 6px}
+p{margin:8px 0}.lead{color:var(--mut);font-size:17px}
+code{font:13.5px var(--mono);background:var(--pn);padding:1px 5px;border-radius:4px}
+ol,ul{padding-left:22px}li{margin:5px 0}
+.tw{overflow-x:auto;margin:10px 0}table{border-collapse:collapse;width:100%;font-size:14.5px}th,td{text-align:left;padding:6px 10px;border-bottom:1px solid var(--ln);vertical-align:top}th{background:var(--pn);font-weight:600}
+.note{background:var(--pn);border-left:3px solid var(--ac);padding:10px 14px;margin:14px 0;border-radius:0 6px 6px 0}
+figure{margin:16px 0;border:1px solid var(--ln);border-radius:10px;padding:8px;background:var(--bg)}figcaption{color:var(--mut);font-size:13.5px;padding:4px 8px 6px}
+svg{display:block;width:100%;height:auto}
+.t,.th{font:500 14px var(--font);fill:var(--tx)}.ts{font:12px var(--font);fill:var(--mut)}.arr{stroke:var(--mut);stroke-width:1.5;fill:none}
+[class^=c-]>rect{fill:var(--a);stroke:var(--b);stroke-width:.5}[class^=c-] .th{fill:var(--c)}[class^=c-] .ts{fill:var(--b)}
+.c-gray{--a:#F1EFE8;--b:#5F5E5A;--c:#444441;--A:#444441;--B:#B4B2A9;--C:#D3D1C7}.c-purple{--a:#EEEDFE;--b:#534AB7;--c:#3C3489;--A:#3C3489;--B:#AFA9EC;--C:#CECBF6}
+.c-teal{--a:#E1F5EE;--b:#0F6E56;--c:#085041;--A:#085041;--B:#5DCAA5;--C:#9FE1CB}.c-coral{--a:#FAECE7;--b:#993C1D;--c:#712B13;--A:#712B13;--B:#F0997B;--C:#F5C4B3}
+.c-green{--a:#EAF3DE;--b:#3B6D11;--c:#27500A;--A:#27500A;--B:#97C459;--C:#C0DD97}.c-amber{--a:#FAEEDA;--b:#854F0B;--c:#633806;--A:#633806;--B:#EF9F27;--C:#FAC775}
+.c-red{--a:#FCEBEB;--b:#A32D2D;--c:#791F1F;--A:#791F1F;--B:#F09595;--C:#F7C1C1}
+@media(prefers-color-scheme:dark){[class^=c-]>rect{fill:var(--A);stroke:var(--B)}[class^=c-] .th{fill:var(--C)}[class^=c-] .ts{fill:var(--B)}}
+@media print{body{background:#fff;color:#000}h2{break-after:avoid}figure,table{break-inside:avoid}}
+</style></head><body><main>
+<h1>Smart Motor Guardian: from ESP32 to the live screen</h1>
+<p class="lead">The ESP32 reads the sensors. It makes its own Wi-Fi network. Your phone or laptop joins that network and opens a web page that the ESP32 itself serves. No router and no internet are needed.</p>
+
+<h2>How the parts are connected</h2>
+<p>This is a UML deployment diagram. It shows who is connected to whom.</p>
+<figure><svg viewBox="0 0 680 450" role="img"><title>Deployment diagram of Smart Motor Guardian</title><desc>A phone or PC connects by Wi-Fi to the ESP32. The ESP32 connects to five sensors and to LEDs, a buzzer and the motor driver.</desc>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<g class="c-gray"><rect x="30" y="130" width="130" height="60" rx="8"/><text class="th" x="95" y="152" text-anchor="middle" dominant-baseline="central">Phone or PC</text><text class="ts" x="95" y="172" text-anchor="middle" dominant-baseline="central">Web browser</text></g>
+<g class="c-purple"><rect x="250" y="30" width="180" height="260" rx="8"/><text class="th" x="340" y="130" text-anchor="middle" dominant-baseline="central">ESP32</text><text class="ts" x="340" y="152" text-anchor="middle" dominant-baseline="central">Web server</text><text class="ts" x="340" y="172" text-anchor="middle" dominant-baseline="central">Reads and decides</text></g>
+<line x1="160" y1="160" x2="248" y2="160" class="arr" marker-start="url(#arrow)" marker-end="url(#arrow)"/><text class="ts" x="204" y="150" text-anchor="middle">Wi-Fi</text>
+<g class="c-teal"><rect x="500" y="30" width="140" height="44" rx="8"/><text class="th" x="570" y="45" text-anchor="middle" dominant-baseline="central">MPU6050</text><text class="ts" x="570" y="62" text-anchor="middle" dominant-baseline="central">I2C 21, 22</text></g>
+<g class="c-teal"><rect x="500" y="84" width="140" height="44" rx="8"/><text class="th" x="570" y="99" text-anchor="middle" dominant-baseline="central">INA226</text><text class="ts" x="570" y="116" text-anchor="middle" dominant-baseline="central">I2C 21, 22</text></g>
+<g class="c-teal"><rect x="500" y="138" width="140" height="44" rx="8"/><text class="th" x="570" y="153" text-anchor="middle" dominant-baseline="central">OLED</text><text class="ts" x="570" y="170" text-anchor="middle" dominant-baseline="central">I2C 21, 22</text></g>
+<g class="c-teal"><rect x="500" y="192" width="140" height="44" rx="8"/><text class="th" x="570" y="207" text-anchor="middle" dominant-baseline="central">DS18B20</text><text class="ts" x="570" y="224" text-anchor="middle" dominant-baseline="central">GPIO 4</text></g>
+<g class="c-teal"><rect x="500" y="246" width="140" height="44" rx="8"/><text class="th" x="570" y="261" text-anchor="middle" dominant-baseline="central">TCRT5000</text><text class="ts" x="570" y="278" text-anchor="middle" dominant-baseline="central">GPIO 27</text></g>
+<line x1="430" y1="52" x2="498" y2="52" class="arr" marker-end="url(#arrow)"/><line x1="430" y1="106" x2="498" y2="106" class="arr" marker-end="url(#arrow)"/><line x1="430" y1="160" x2="498" y2="160" class="arr" marker-end="url(#arrow)"/><line x1="430" y1="214" x2="498" y2="214" class="arr" marker-end="url(#arrow)"/><line x1="430" y1="268" x2="498" y2="268" class="arr" marker-end="url(#arrow)"/>
+<g class="c-coral"><rect x="180" y="340" width="110" height="44" rx="8"/><text class="th" x="235" y="355" text-anchor="middle" dominant-baseline="central">3 LEDs</text><text class="ts" x="235" y="372" text-anchor="middle" dominant-baseline="central">GPIO 25, 26, 14</text></g>
+<g class="c-coral"><rect x="310" y="340" width="110" height="44" rx="8"/><text class="th" x="365" y="355" text-anchor="middle" dominant-baseline="central">Buzzer</text><text class="ts" x="365" y="372" text-anchor="middle" dominant-baseline="central">GPIO 13</text></g>
+<g class="c-coral"><rect x="440" y="340" width="150" height="44" rx="8"/><text class="th" x="515" y="355" text-anchor="middle" dominant-baseline="central">IBT-2 and motor</text><text class="ts" x="515" y="372" text-anchor="middle" dominant-baseline="central">GPIO 32, 33</text></g>
+<line x1="270" y1="290" x2="235" y2="338" class="arr" marker-end="url(#arrow)"/><line x1="340" y1="290" x2="355" y2="338" class="arr" marker-end="url(#arrow)"/><line x1="410" y1="290" x2="480" y2="338" class="arr" marker-end="url(#arrow)"/>
+<text class="ts" x="340" y="420" text-anchor="middle">Teal = sensors in, coral = outputs, purple = the brain</text></svg></figure>
+
+<h2>Step 1: Connect the wires</h2>
+<p>Switch everything off while you wire. All grounds (GND) must be joined together: the 12 V supply minus, the ESP32, the buck converter and the IBT-2.</p>
+<h3>Power, 12 V side</h3>
+<div class="tw"><table><tr><th>From</th><th>To</th></tr>
+<tr><td>12 V supply plus</td><td>5 A fuse holder, then INA226 <code>VIN+</code></td></tr>
+<tr><td>INA226 <code>VIN−</code></td><td>IBT-2 <code>B+</code></td></tr>
+<tr><td>INA226 <code>VBS</code> (if your board has it)</td><td>INA226 <code>VIN−</code></td></tr>
+<tr><td>12 V supply minus</td><td>IBT-2 <code>B−</code>, LM2596 <code>IN−</code></td></tr>
+<tr><td>Fuse output (12 V)</td><td>LM2596 <code>IN+</code></td></tr>
+<tr><td>IBT-2 <code>M+</code> and <code>M−</code></td><td>The motor</td></tr></table></div>
+<div class="note">Set the buck converter first. Power only the LM2596, turn the small screw with a multimeter on its output until it reads 5.0 V, and only then connect the ESP32.</div>
+<h3>5 V side</h3>
+<div class="tw"><table><tr><th>From</th><th>To</th></tr>
+<tr><td>LM2596 <code>OUT+</code></td><td>ESP32 <code>VIN</code>, IBT-2 <code>VCC</code>, <code>R_EN</code> and <code>L_EN</code></td></tr>
+<tr><td>LM2596 <code>OUT−</code></td><td>ESP32 <code>GND</code></td></tr></table></div>
+<h3>Sensors and outputs</h3>
+<div class="tw"><table><tr><th>Part</th><th>Pin</th><th>ESP32 pin</th></tr>
+<tr><td>MPU6050, INA226 and OLED</td><td><code>VCC</code></td><td><code>3V3</code></td></tr>
+<tr><td>MPU6050, INA226 and OLED</td><td><code>GND</code></td><td><code>GND</code></td></tr>
+<tr><td>MPU6050, INA226 and OLED</td><td><code>SDA</code></td><td>GPIO 21</td></tr>
+<tr><td>MPU6050, INA226 and OLED</td><td><code>SCL</code></td><td>GPIO 22</td></tr>
+<tr><td>DS18B20</td><td>red</td><td><code>3V3</code></td></tr>
+<tr><td>DS18B20</td><td>black</td><td><code>GND</code></td></tr>
+<tr><td>DS18B20</td><td>data</td><td>GPIO 4</td></tr>
+<tr><td>DS18B20</td><td>4.7 kΩ resistor</td><td>between data and <code>3V3</code></td></tr>
+<tr><td>TCRT5000</td><td><code>VCC</code></td><td><code>3V3</code></td></tr>
+<tr><td>TCRT5000</td><td><code>GND</code></td><td><code>GND</code></td></tr>
+<tr><td>TCRT5000</td><td><code>DO</code></td><td>GPIO 27</td></tr>
+<tr><td>Green LED</td><td>resistor, then LED to <code>GND</code></td><td>GPIO 25</td></tr>
+<tr><td>Yellow LED</td><td>resistor, then LED to <code>GND</code></td><td>GPIO 26</td></tr>
+<tr><td>Red LED</td><td>resistor, then LED to <code>GND</code></td><td>GPIO 14</td></tr>
+<tr><td>Buzzer</td><td><code>I/O</code></td><td>GPIO 13</td></tr>
+<tr><td>IBT-2</td><td><code>RPWM</code></td><td>GPIO 32</td></tr>
+<tr><td>IBT-2</td><td><code>LPWM</code></td><td><code>GND</code></td></tr></table></div>
+<ul><li>For the LEDs, use about 330 Ω. Your list only has 4.7 kΩ resistors. They work, but the LED will be dim.</li>
+<li>Put the MPU6050 on the motor body and the DS18B20 against the metal casing. Put the reflective marker on the disk, with the TCRT5000 facing it.</li>
+<li>Never connect the USB cable and the 5 V from the LM2596 at the same time. When you program the board, turn off the 12 V.</li></ul>
+
+<h2>Step 2: Install the software</h2>
+<ol><li>Install Arduino IDE 2 from arduino.cc.</li>
+<li>Open File → Preferences. In "Additional boards manager URLs", paste <code>https://espressif.github.io/arduino-esp32/package_esp32_index.json</code>. Click OK.</li>
+<li>Open Tools → Board → Boards Manager. Search <code>esp32</code>, then install "esp32 by Espressif Systems".</li>
+<li>Open Tools → Manage Libraries. Install <code>OneWire</code>, <code>DallasTemperature</code> and <code>Adafruit SSD1306</code>. When it asks, click "Install all" to add the helper libraries.</li>
+<li>Unzip <code>smg_esp32.zip</code>. Keep the folder name <code>smg_esp32</code>, because the IDE needs the folder name to match the <code>.ino</code> file name.</li></ol>
+
+<h2>Step 3: Send the program to the ESP32</h2>
+<ol><li>Plug the ESP32 into your computer with the USB cable. Keep the 12 V off.</li>
+<li>Open File → Open and choose <code>smg_esp32/smg_esp32.ino</code>.</li>
+<li>Choose Tools → Board → esp32 → ESP32 Dev Module.</li>
+<li>Choose Tools → Port, and pick the new COM port. If no port appears, install the CP210x or CH340 driver.</li>
+<li>Click the Upload button (the right arrow). If you see <code>Connecting......</code>, hold the BOOT button on the board until the upload starts.</li>
+<li>Open Tools → Serial Monitor at 115200 baud. You should see a line every second with temperature, vibration, current, voltage, speed and state.</li></ol>
+
+<h2>Step 4: See it on your phone or laptop</h2>
+<ol><li>On your phone, open the Wi-Fi list and join <code>SmartMotor</code>, password <code>12345678</code>. The phone may say "no internet". Stay connected.</li>
+<li>Open a browser and go to <code>http://192.168.4.1</code>.</li>
+<li>You should see the 3D bench. The subtitle changes to "Données réelles de l’ESP32", the gauges show real values, and the 3D motor turns at the real speed.</li>
+<li>To check the raw data, open <code>http://192.168.4.1/data</code>. You will see one line of JSON.</li></ol>
+
+<h2>What happens every second</h2>
+<p>This is a UML sequence diagram.</p>
+<figure><svg viewBox="0 0 680 450" role="img"><title>Sequence diagram of data from sensors to the browser</title><desc>The browser loads the page once. Then every second the ESP32 reads the sensors, computes the state, updates the outputs, and the browser asks for the latest data.</desc>
+<defs><marker id="arrow2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<g class="c-gray"><rect x="45" y="20" width="110" height="36" rx="4"/><text class="th" x="100" y="38" text-anchor="middle" dominant-baseline="central">Browser</text></g>
+<g class="c-purple"><rect x="215" y="20" width="110" height="36" rx="4"/><text class="th" x="270" y="38" text-anchor="middle" dominant-baseline="central">ESP32</text></g>
+<g class="c-teal"><rect x="385" y="20" width="110" height="36" rx="4"/><text class="th" x="440" y="38" text-anchor="middle" dominant-baseline="central">Sensors</text></g>
+<g class="c-coral"><rect x="535" y="20" width="110" height="36" rx="4"/><text class="th" x="590" y="38" text-anchor="middle" dominant-baseline="central">Outputs</text></g>
+<g stroke="var(--mut)" stroke-width=".5" stroke-dasharray="4 4"><line x1="100" y1="56" x2="100" y2="425"/><line x1="270" y1="56" x2="270" y2="425"/><line x1="440" y1="56" x2="440" y2="425"/><line x1="590" y1="56" x2="590" y2="425"/></g>
+<g marker-end="url(#arrow2)"><line x1="100" y1="90" x2="268" y2="90" class="arr"/><line x1="268" y1="120" x2="102" y2="120" class="arr" stroke-dasharray="5 4"/></g><text class="ts" x="185" y="80" text-anchor="middle">GET /</text><text class="ts" x="185" y="110" text-anchor="middle">web page</text>
+<rect x="30" y="140" width="620" height="280" rx="4" fill="none" stroke="var(--mut)" stroke-width=".5"/><text class="ts" x="40" y="158">loop: every 1 second</text>
+<g marker-end="url(#arrow2)"><line x1="270" y1="196" x2="438" y2="196" class="arr"/><line x1="438" y1="226" x2="272" y2="226" class="arr" stroke-dasharray="5 4"/><path d="M270 250 H312 V272 H272" class="arr"/><line x1="270" y1="306" x2="588" y2="306" class="arr"/><line x1="100" y1="346" x2="268" y2="346" class="arr"/><line x1="268" y1="372" x2="102" y2="372" class="arr" stroke-dasharray="5 4"/><path d="M100 388 H140 V408 H102" class="arr"/></g>
+<text class="ts" x="355" y="186" text-anchor="middle">read sensors</text><text class="ts" x="355" y="216" text-anchor="middle">values</text><text class="ts" x="322" y="266">compute state</text><text class="ts" x="516" y="296" text-anchor="middle">LEDs, OLED, buzzer</text><text class="ts" x="185" y="336" text-anchor="middle">GET /data</text><text class="ts" x="185" y="362" text-anchor="middle">JSON data</text><text class="ts" x="150" y="402">update screen</text></svg></figure>
+
+<h2>The three states</h2>
+<p>This is a UML state diagram. It shows how the LEDs, the OLED and the page decide NORMAL, WARNING or CRITICAL. The ESP32 and the page use the same limits, so they always agree.</p>
+<figure><svg viewBox="0 0 680 240" role="img"><title>State diagram of the motor</title><desc>The motor starts in NORMAL. Worse values move it to WARNING and then CRITICAL. Better values move it back.</desc>
+<defs><marker id="arrow3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<circle cx="30" cy="135" r="6" fill="var(--tx)"/>
+<g class="c-green"><rect x="65" y="100" width="140" height="70" rx="12"/><text class="th" x="135" y="125" text-anchor="middle" dominant-baseline="central">NORMAL</text><text class="ts" x="135" y="147" text-anchor="middle" dominant-baseline="central">Green LED</text></g>
+<g class="c-amber"><rect x="285" y="100" width="140" height="70" rx="12"/><text class="th" x="355" y="125" text-anchor="middle" dominant-baseline="central">WARNING</text><text class="ts" x="355" y="147" text-anchor="middle" dominant-baseline="central">Yellow LED, beeps</text></g>
+<g class="c-red"><rect x="505" y="100" width="140" height="70" rx="12"/><text class="th" x="575" y="125" text-anchor="middle" dominant-baseline="central">CRITICAL</text><text class="ts" x="575" y="147" text-anchor="middle" dominant-baseline="central">Red LED, buzzer</text></g>
+<g marker-end="url(#arrow3)"><line x1="36" y1="135" x2="63" y2="135" class="arr"/><line x1="206" y1="125" x2="283" y2="125" class="arr"/><line x1="283" y1="150" x2="207" y2="150" class="arr"/><line x1="426" y1="125" x2="503" y2="125" class="arr"/><line x1="503" y1="150" x2="427" y2="150" class="arr"/></g>
+<text class="ts" x="245" y="115" text-anchor="middle">worse</text><text class="ts" x="245" y="170" text-anchor="middle">better</text><text class="ts" x="465" y="115" text-anchor="middle">worse</text><text class="ts" x="465" y="170" text-anchor="middle">better</text></svg></figure>
+
+<h2>If something does not work</h2>
+<ul><li><b>No COM port:</b> use a USB cable that carries data (some are charge-only), and install the CP210x or CH340 driver.</li>
+<li><b>Upload stuck at <code>Connecting...</code>:</b> hold the BOOT button while it connects.</li>
+<li><b>Voltage and current stay at 0:</b> check the 12 V wires, and check that the <code>VBS</code> pin of the INA226 is connected.</li>
+<li><b>Speed stays at 0:</b> move the TCRT5000 closer to the marker (about 5 mm). If it still shows 0, change <code>FALLING</code> to <code>RISING</code> in the sketch.</li>
+<li><b>Temperature shows 0:</b> the 4.7 kΩ resistor between data and 3V3 is missing, or the data wire is on the wrong pin.</li>
+<li><b>Buzzer sounds when everything is fine:</b> your buzzer module works the other way round. Swap <code>HIGH</code> and <code>LOW</code> for it.</li>
+<li><b>Phone cannot open the page:</b> turn off mobile data, and check that the phone is still on <code>SmartMotor</code>.</li></ul>
+
+<h2>Two things to know</h2>
+<div class="note">The motor runs at full speed as soon as the ESP32 gets power. Test the sensors first with the IBT-2 and the motor unplugged, powering only the ESP32 by USB.</div>
+<div class="note">The vibration limits (0.35 g warning and 0.7 g critical) are values chosen for the simulation, not measured ones. Run Essai 1, look at the real vibration number, then change those two numbers in the sketch (<code>lvHi(vib, ...)</code>) and in the page so that normal running stays NORMAL.</div>
+</main></body></html>
