@@ -381,6 +381,9 @@ _archive/            v1 de l'interface et smg-3d-lab.html d'origine
 ```
 
 - **Aucune étape de build** : modifier un fichier puis recharger la page suffit.
+- **LittleFS** : déposer `index.html`, `styles.css`, `scene3d.js`, `app.js`,
+  `manifest.webmanifest` et le dossier `assets/`. Si une icône manque, le navigateur
+  affiche son icône par défaut ; la page reste pleinement fonctionnelle.
 - **Aucun paquet** : pas de `node_modules`, pas de bundler, pas de CDN de framework.
   Seules les polices viennent de Google Fonts ; hors ligne, la pile système prend le relais.
 - **Cible** : navigateurs WebGL 2 (Chrome, Edge, Firefox, Safari 15+). Sans WebGL 2, un
