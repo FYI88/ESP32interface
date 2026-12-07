@@ -636,8 +636,9 @@
       '<b>SMG-01</b> Smart Motor Guardian · firmware 2.0',
       'I2C  scan : 0x3C SSD1306 · 0x40 INA226 · 0x68 MPU6050',
       '1W   DS18B20 @ GPIO4 · ROM 28-0B2C9A3F1E01',
-      'IRQ  TCRT5000 @ GPIO34 · 1 impulsion/tour',
-      'PWM  BTS7960 RPWM GPIO25 · LPWM GPIO26 · 20 kHz',
+      'IRQ  TCRT5000 @ GPIO27 · 1 impulsion/tour',
+      'PWM  BTS7960 RPWM GPIO32 · LPWM GND · 20 kHz',
+      'LED  verte 25 · ambre 26 · rouge 14 · BUZ 13',
       'WiFi connecté · 192.168.1.42 · RSSI −52 dBm',
       `HTTP :80 · WS :81 · ${live ? 'flux ESP32 réel' : 'mode SIMULATION'}`,
       '────────────────────────────────────────────',
@@ -1121,11 +1122,39 @@
 
   /* ---------- Démarrage -------------------------------------------------- */
 
-  function boot() {
+  /* L'ESP32 sert la page depuis son propre point d'accès (http://192.168.4.1) et
+     publie une trame JSON sur /data. Si aucune source n'est demandée, on sonde ces
+     deux chemins une seule fois : la page passe alors d'elle-même en télémétrie
+     réelle. Le test est réservé au HTTP : la démo hébergée en HTTPS ne le paie pas. */
+  const LIVE_PATHS = ['data', 'api/telemetry'];
+  async function probeLive() {
+    if (location.protocol !== 'http:') return null;
+    for (const path of LIVE_PATHS) {
+      const ctl = new AbortController();
+      const timer = setTimeout(() => ctl.abort(), 1500);
+      try {
+        const res = await fetch(path, { cache: 'no-store', signal: ctl.signal });
+        if (res.ok && normalize(await res.json())) return path;
+      } catch {
+        /* rien sur ce chemin */
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+    return null;
+  }
+
+  async function boot() {
     const params = new URLSearchParams(location.search);
-    const source = (params.get('source') || 'demo').toLowerCase();
-    const url = params.get('url');
-    const live = (source === 'http' || source === 'ws') && Boolean(url);
+    const asked = (params.get('source') || '').toLowerCase();
+    let url = params.get('url');
+    let source = asked;
+    let live = (asked === 'http' || asked === 'ws') && Boolean(url);
+
+    if (!asked) {
+      const found = await probeLive();
+      if (found) { source = 'http'; url = found; live = true; }
+    }
     if (live) app.source = source;
 
     app.points = live ? [] : seedHistory();
