@@ -19,11 +19,11 @@ vue ASCII de repli s'affiche et le reste de la supervision fonctionne.
 
 **Démo en ligne : <https://gsea2f.vercel.app>**
 
-![Aperçu de la supervision](preview-desktop.png)
+![Banc d'essai et télémétrie](docs/apercu-banc.png)
 
-| Labo 3D plein écran | Vue mobile |
-| --- | --- |
-| ![Labo 3D](preview-lab.png) | ![Vue mobile](preview-mobile-lab.png) |
+| Télémétrie — panneaux Grafana | Labo 3D plein écran | Vue mobile (390 px) |
+| --- | --- | --- |
+| ![Télémétrie](docs/apercu-grafana.png) | ![Labo 3D](docs/apercu-lab.png) | ![Vue mobile](docs/apercu-mobile.png) |
 
 ---
 
