@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Smart Motor Guardian — Supervision moteur</title>
+<meta name="description" content="Supervision temps réel du banc Smart Motor Guardian : vue 3D, tableau de bord Grafana, synoptique et GRAFCET.">
+<meta name="theme-color" content="#070a0c">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b0f11'/%3E%3Ccircle cx='16' cy='16' r='8' fill='none' stroke='%23ffa62b' stroke-width='2.5'/%3E%3Ccircle cx='16' cy='16' r='2.5' fill='%23e4edf0'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Chakra+Petch:wght@500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body data-state="normal">
+<a class="skip" href="#main">Aller au contenu</a>
+<div class="ambient" aria-hidden="true"></div>
+
+<div class="page" id="page">
+<header class="topbar">
+  <a class="brand" href="#banc" aria-label="Smart Motor Guardian, haut de page">
+    <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+      <circle cx="16" cy="16" r="13" fill="none" stroke="currentColor" stroke-width="1.4" opacity=".35"/>
+      <path d="M16 3a13 13 0 0 1 13 13" fill="none" stroke="#ffa62b" stroke-width="2.6" stroke-linecap="round"/>
+      <circle cx="16" cy="16" r="4.6" fill="none" stroke="currentColor" stroke-width="1.4"/>
+      <path d="M16 11.4V3M16 20.6V29M11.4 16H3M20.6 16H29" stroke="currentColor" stroke-width="1.2" opacity=".45"/>
+    </svg>
+    <span class="brand-type">
+      <span class="brand-name">Smart Motor Guardian</span>
+      <span class="brand-sub">SMG-01 · ZGB37RG 12 V · ESP32</span>
+    </span>
+  </a>
+
+  <nav class="nav" aria-label="Sections">
+    <a href="#banc"><i>01</i>Banc</a>
+    <a href="#grafana"><i>02</i>Grafana</a>
+    <a href="#automatisme"><i>03</i>Automatisme</a>
+    <a href="#protocole"><i>04</i>Protocole</a>
+  </nav>
+
+  <div class="topbar-meta">
+    <div class="chip" id="linkChip">
+      <span class="chip-spin" id="linkSpin" aria-hidden="true">|</span>
+      <span id="linkText">SIMULATION</span>
+      <span class="chip-sep" aria-hidden="true"></span>
+      <span class="chip-detail" id="linkDetail">données locales</span>
+    </div>
+    <div class="clock">
+      <span class="clock-time" id="clockTime">--:--:--</span>
+      <span class="clock-date" id="clockDate">—</span>
+    </div>
+  </div>
+</header>
+
+<div class="system-rail" id="systemRail" data-state="normal">
+  <div class="rail-left">
+    <span class="rail-eyebrow">Système</span>
+    <span class="lamp-inline" aria-hidden="true"></span>
+    <strong class="rail-state" id="railState">NORMAL</strong>
+    <span class="rail-msg" id="railMsg">Surveillance active</span>
+  </div>
+  <div class="rail-right">
+    <span class="rail-stat"><i>Étape</i><b id="railStep">X1</b></span>
+    <span class="rail-stat"><i>Rafraîch.</i><b>1 s</b></span>
+    <span class="rail-stat"><i>Session</i><b id="uptime">00:00:00</b></span>
+    <button class="btn btn-ghost btn-sound" id="soundBtn" type="button" aria-pressed="false" title="Reproduire le buzzer dans le navigateur">Son&nbsp;: off</button>
+    <button class="btn btn-ack" id="ackBtn" type="button" disabled>
+      Acquitter
+      <span class="badge" id="ackCount" hidden>0</span>
+    </button>
+  </div>
+</div>
+
+<main class="shell" id="main">
+
+  <!-- ================================================================ 01 -->
+  <section class="section" id="banc" aria-labelledby="h-banc">
+    <header class="section-head">
+      <p class="section-num" aria-hidden="true">[01]</p>
+      <h2 id="h-banc">Banc d'essai</h2>
+      <p class="section-rule" aria-hidden="true"></p>
+      <p class="section-note">Vue 3D synchronisée sur la télémétrie</p>
+    </header>
+
+    <div class="hero">
+      <article class="panel viewport-panel">
+        <header class="panel-head">
+          <div>
+            <span class="eyebrow">Jumeau numérique · temps réel</span>
+            <h3>Moteur ZGB37RG sur paillasse</h3>
+          </div>
+          <div class="head-actions">
+            <span class="tag" id="motorTag">— tr/min</span>
+            <button class="btn btn-primary" id="openLab" type="button" aria-haspopup="dialog">
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6V2h4M14 6V2h-4M2 10v4h4M14 10v4h-4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+              Ouvrir le labo 3D
+            </button>
+          </div>
+        </header>
+
+        <div class="viewport" id="viewport">
+          <div class="vp-slot" id="vpSlot">
+            <canvas id="scene" class="scene" tabindex="0" aria-label="Vue 3D du banc. Glisser pour tourner, Entrée pour ouvrir le labo 3D en plein écran."></canvas>
+          </div>
+          <pre class="vp-hud" id="vpHud" aria-hidden="true">┌ CAM 3D ───────────
+│ yaw  +000°
+│ pit  +00°
+└ fps  --</pre>
+          <p class="vp-hint" aria-hidden="true"><kbd>glisser</kbd> tourner · <kbd>clic</kbd> agrandir</p>
+          <pre class="vp-fallback" id="vpFallback" hidden>
+      ┌──────────────┐ ║
+  ════╡   ZGB37RG    ╞═╬═══(◎)
+      └──────────────┘ ║
+  WebGL 2 indisponible : la vue 3D est désactivée,
+  le reste de la supervision fonctionne normalement.</pre>
+        </div>
+
+        <footer class="sensor-strip">
+          <span class="sensor-chip"><i class="ok"></i>DS18B20</span>
+          <span class="sensor-chip"><i class="ok"></i>MPU6050</span>
+          <span class="sensor-chip"><i class="ok"></i>INA226</span>
+          <span class="sensor-chip"><i class="ok"></i>TCRT5000</span>
+          <span class="sensor-chip"><i class="ok"></i>SSD1306</span>
+          <span class="strip-note" id="stripNote">5/5 modules · 1 Hz</span>
+        </footer>
+      </article>
+
+      <article class="panel state-panel" id="statePanel" data-state="normal">
+        <header class="panel-head">
+          <div>
+            <span class="eyebrow">État du moteur</span>
+            <h3 class="sr-only">État général du moteur</h3>
+          </div>
+          <div class="tower" aria-hidden="true">
+            <span class="tower-lamp lamp-red"></span>
+            <span class="tower-lamp lamp-amber"></span>
+            <span class="tower-lamp lamp-green"></span>
+          </div>
+        </header>
+
+        <div class="state-body">
+          <div class="state-main">
+            <p class="state-code"><span id="stateStep">X1</span> · <span id="stateHint">Nominal</span></p>
+            <p class="state-label" id="stateLabel">NORMAL</p>
+            <p class="state-msg" id="stateMsg" aria-live="polite">Tous les paramètres sont dans les limites de fonctionnement.</p>
+          </div>
+          <svg class="buzzer" id="buzzer" viewBox="0 0 48 40" aria-hidden="true">
+            <path d="M7 16h7l9-8v24l-9-8H7z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+            <path class="wave wave-1" d="M28 13c3.5 4.5 3.5 9.5 0 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            <path class="wave wave-2" d="M34 9c6.5 7 6.5 15 0 22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            <path class="mute" d="M30 12l12 16M42 12L30 28" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+        </div>
+
+        <ul class="leaders" id="leaders" aria-label="Mesures instantanées"></ul>
+
+        <div class="domains" id="domains" aria-label="État par domaine"></div>
+
+        <div class="oled" aria-hidden="true">
+          <div class="oled-screen" id="oledScreen" data-state="normal">
+            <p class="oled-line oled-title">SMART MOTOR GUARDIAN</p>
+            <p class="oled-line"><span class="oled-state" id="oledState">ATTENTE</span><span id="oledTemp">--.-C</span><span id="oledVib">-.--G</span></p>
+            <p class="oled-line"><span id="oledCur">-.--A</span><span id="oledVolt">--.-V</span><span id="oledRpm">---RPM</span></p>
+          </div>
+          <span class="oled-cap">Écran local<br>SSD1306 · 0,96″</span>
+        </div>
+
+        <div class="state-foot">
+          <span>Dernier incident</span>
+          <strong id="lastIncident">—</strong>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- ================================================================ 02 -->
+  <section class="section" id="grafana" aria-labelledby="h-grafana">
+    <header class="section-head">
+      <p class="section-num" aria-hidden="true">[02]</p>
+      <h2 id="h-grafana">Télémétrie</h2>
+      <p class="section-rule" aria-hidden="true"></p>
+      <p class="section-note">Tableau de bord au format Grafana</p>
+    </header>
+
+    <div class="gf">
+      <div class="gf-bar">
+        <p class="gf-crumbs"><span class="gf-logo" aria-hidden="true"></span>Dashboards <i>/</i> SMG <i>/</i> <b>Smart Motor Guardian</b></p>
+        <div class="gf-tools">
+          <label class="gf-pick">
+            <span class="sr-only">Période affichée</span>
+            <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor"/><path d="M8 4.5V8l2.5 1.5" fill="none" stroke="currentColor"/></svg>
+            <select id="rangeSel">
+              <option value="300000">5 dernières minutes</option>
+              <option value="1800000" selected>30 dernières minutes</option>
+              <option value="7200000">2 dernières heures</option>
+              <option value="43200000">12 dernières heures</option>
+            </select>
+          </label>
+          <span class="gf-refresh" title="Rafraîchissement"><span class="gf-dot"></span>1s</span>
+          <button class="gf-btn" id="csvBtn" type="button">Exporter CSV</button>
+        </div>
+      </div>
+
+      <section class="gf-row" data-row>
+        <h3 class="gf-row-head"><button type="button" aria-expanded="true"><i aria-hidden="true">▾</i>Instantané</button><span class="gf-row-meta">6 panneaux · cliquer une jauge pour l'inspecter</span></h3>
+        <div class="gf-row-body gf-gauges" id="gauges"></div>
+      </section>
+
+      <section class="gf-row" data-row>
+        <h3 class="gf-row-head"><button type="button" aria-expanded="true"><i aria-hidden="true">▾</i>Tendances</button><span class="gf-row-meta" id="trendMeta">Température · 30 min</span></h3>
+        <div class="gf-row-body gf-trend">
+          <div class="gf-panel gf-ts">
+            <div class="gf-ptitle">
+              <span id="tsTitle">Température</span>
+              <div class="tabs" role="tablist" aria-label="Mesure affichée" id="metricTabs"></div>
+            </div>
+            <div class="chart-wrap" id="chartWrap">
+              <canvas id="chart" role="img" aria-label="Courbe de la mesure sélectionnée"></canvas>
+              <div class="chart-tip" id="chartTip" hidden></div>
+            </div>
+            <table class="gf-legend">
+              <thead><tr><th scope="col">Série</th><th scope="col">Dernier</th><th scope="col">Moy.</th><th scope="col">Min</th><th scope="col">Max</th><th scope="col">Seuil crit.</th></tr></thead>
+              <tbody><tr>
+                <td><i class="sw" id="lgSwatch"></i><span id="lgName">Température</span></td>
+                <td id="statLast">—</td><td id="statAvg">—</td><td id="statMin">—</td><td id="statMax">—</td><td id="statThreshold">—</td>
+              </tr></tbody>
+            </table>
+          </div>
+
+          <div class="gf-panel gf-logs">
+            <div class="gf-ptitle"><span>Journal des alertes</span><span class="count-pill" id="eventCount">0</span></div>
+            <ol class="log" id="log"></ol>
+          </div>
+        </div>
+      </section>
+
+      <section class="gf-row" data-row>
+        <h3 class="gf-row-head"><button type="button" aria-expanded="true"><i aria-hidden="true">▾</i>Séries par capteur</button><span class="gf-row-meta">5 dernières minutes · couleur = état</span></h3>
+        <div class="gf-row-body gf-minis" id="minis"></div>
+      </section>
+    </div>
+  </section>
+
+  <!-- ================================================================ 03 -->
+  <section class="section" id="automatisme" aria-labelledby="h-auto">
+    <header class="section-head">
+      <p class="section-num" aria-hidden="true">[03]</p>
+      <h2 id="h-auto">Automatisme</h2>
+      <p class="section-rule" aria-hidden="true"></p>
+      <p class="section-note">Synoptique, GRAFCET, liaison série</p>
+    </header>
+
+    <div class="auto-grid">
+      <article class="panel term-panel synoptic-panel">
+        <header class="panel-head">
+          <div><span class="eyebrow">Architecture · § 3 du cahier des charges</span><h3>Synoptique</h3></div>
+          <span class="tag tag-dim">valeurs en direct</span>
+        </header>
+        <pre class="ascii" id="synoptic" aria-label="Synoptique : capteurs reliés à l'ESP32, qui commande la signalisation, l'écran OLED et le pont en H du moteur."></pre>
+      </article>
+
+      <article class="panel term-panel grafcet-panel">
+        <header class="panel-head">
+          <div><span class="eyebrow">Logique de commande</span><h3>GRAFCET</h3></div>
+          <span class="tag" id="grafcetTag">X1 active</span>
+        </header>
+        <pre class="ascii grafcet" id="grafcet" aria-label="GRAFCET à quatre étapes : initialisation, normal, alerte, défaut critique."></pre>
+        <p class="term-note">2 → 1 : retour sous les seuils d'alerte. Le défaut critique (X3) reste mémorisé jusqu'à l'acquittement.</p>
+      </article>
+
+      <article class="panel term-panel serial-panel">
+        <header class="panel-head">
+          <div><span class="eyebrow">COM3 · 115200 bauds</span><h3>Moniteur série</h3></div>
+          <div class="head-actions">
+            <button class="btn btn-ghost btn-sm" id="serialPause" type="button" aria-pressed="false">Pause</button>
+            <button class="btn btn-ghost btn-sm" id="serialClear" type="button">Effacer</button>
+          </div>
+        </header>
+        <div class="serial" id="serial" role="log" aria-label="Trames reçues de l'ESP32"></div>
+      </article>
+
+      <article class="panel thresholds-panel">
+        <header class="panel-head">
+          <div><span class="eyebrow">Configuration</span><h3>Seuils de déclenchement</h3></div>
+          <span class="tag tag-dim">figés pour l'essai</span>
+        </header>
+        <div class="table-scroll">
+          <table class="thresholds">
+            <thead>
+              <tr><th scope="col">Paramètre</th><th scope="col">Alerte</th><th scope="col">Critique</th><th scope="col">Mesure</th></tr>
+            </thead>
+            <tbody id="thresholdBody"></tbody>
+          </table>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- ================================================================ 04 -->
+  <section class="section" id="protocole" aria-labelledby="h-proto">
+    <header class="section-head">
+      <p class="section-num" aria-hidden="true">[04]</p>
+      <h2 id="h-proto">Protocole &amp; matériel</h2>
+      <p class="section-rule" aria-hidden="true"></p>
+      <p class="section-note">Essais du cahier des charges, nomenclature</p>
+    </header>
+
+    <div class="proto-grid">
+      <article class="panel bench-panel">
+        <header class="panel-head">
+          <div><span class="eyebrow">Protocole · § 5</span><h3>Essais de validation</h3></div>
+          <span class="tag tag-dim" id="benchTag">simulateur</span>
+        </header>
+        <ol class="tests" id="tests"></ol>
+        <p class="bench-note" id="benchNote">Les essais pilotent le simulateur intégré et la scène 3D : la masse excentrée et la poche chaude apparaissent sur le banc.</p>
+      </article>
+
+      <article class="panel bom-panel">
+        <header class="panel-head">
+          <div><span class="eyebrow">list.pdf</span><h3>Nomenclature</h3></div>
+          <span class="tag tag-dim"><b class="bx-on">[■]</b> modélisé en 3D</span>
+        </header>
+        <div class="bom" id="bom"></div>
+      </article>
+    </div>
+  </section>
+
+  <footer class="foot">
+<pre class="foot-ascii" aria-hidden="true"> ___ __  __  ___
+/ __|  \/  |/ __|   SMART MOTOR GUARDIAN
+\__ \ |\/| | (_ |   supervision · détection précoce
+|___/_|  |_|\___|   v2.0 · ESP32 / MPU6050 / DS18B20 / INA226 / TCRT5000 / SSD1306</pre>
+    <p class="foot-meta">Interface servie depuis le LittleFS de l'ESP32 · <span id="footSource">mode simulation</span></p>
+  </footer>
+</main>
+</div>
+
+<!-- ==================================================================== LABO 3D -->
+<div class="lab" id="lab" role="dialog" aria-modal="true" aria-labelledby="labTitle" hidden data-lay="1">
+  <div class="lab-stage" id="labStage"></div>
+
+  <header class="lab-top">
+    <button class="lab-back" id="closeLab" type="button">
+      <span aria-hidden="true">←</span> Tableau de bord <kbd>Échap</kbd>
+    </button>
+    <h2 id="labTitle">Smart Motor Guardian</h2>
+    <p class="lab-hint">Banc d'essai en 3D · glisser pour tourner, molette pour zoomer</p>
+    <p class="lab-state" id="labState">NORMAL</p>
+  </header>
+
+  <div class="lab-hud lab-glass" id="labHud"></div>
+  <div class="lab-gf" id="labGf"></div>
+  <aside class="lab-bom lab-glass" id="labBom" hidden aria-label="Nomenclature"></aside>
+
+  <pre class="lab-cam" id="labCam" aria-hidden="true"></pre>
+
+  <div class="lab-dock">
+    <div class="grp lab-glass" id="labEss" role="group" aria-label="Essais"><small>Essais</small></div>
+    <div class="grp lab-glass" id="labPlat" role="group" aria-label="Plateau"><small>Plateau</small></div>
+    <div class="grp lab-glass" id="labLay" role="group" aria-label="Disposition"><small>Disposition</small></div>
+    <div class="grp lab-glass" role="group" aria-label="Vue">
+      <button type="button" id="labZoomOut" aria-label="Dézoomer">−</button>
+      <button type="button" id="labZoomIn" aria-label="Zoomer">+</button>
+      <button type="button" id="labReset" aria-label="Réinitialiser la vue">⟲</button>
+      <button type="button" id="labBomBtn" aria-pressed="false">Nomenclature</button>
+    </div>
+  </div>
+</div>
+
+<noscript><p class="noscript">JavaScript est nécessaire pour la supervision temps réel.</p></noscript>
+<script src="scene3d.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

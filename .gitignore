@@ -1,0 +1,10 @@
+# Vercel CLI state
+.vercel
+
+# Archived v1 screenshots (kept locally, not in the repo)
+_archive/v1/preview-*.png
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+desktop.ini

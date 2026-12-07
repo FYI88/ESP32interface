@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Smart Motor Guardian — Supervision moteur</title>
+<meta name="description" content="Interface de supervision temps réel du moteur CC 12 V : température, vibrations, courant, tension et vitesse.">
+<meta name="theme-color" content="#070a0c">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b0f11'/%3E%3Ccircle cx='16' cy='16' r='8' fill='none' stroke='%23ffa62b' stroke-width='2.5'/%3E%3Ccircle cx='16' cy='16' r='2.5' fill='%23e4edf0'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Chakra+Petch:wght@500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body data-state="normal">
+<div class="ambient" aria-hidden="true"></div>
+
+<header class="topbar">
+  <div class="brand">
+    <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+      <circle cx="16" cy="16" r="13" fill="none" stroke="currentColor" stroke-width="1.4" opacity=".35"/>
+      <path d="M16 3a13 13 0 0 1 13 13" fill="none" stroke="#ffa62b" stroke-width="2.6" stroke-linecap="round"/>
+      <circle cx="16" cy="16" r="4.6" fill="none" stroke="currentColor" stroke-width="1.4"/>
+      <path d="M16 11.4V3M16 20.6V29M11.4 16H3M20.6 16H29" stroke="currentColor" stroke-width="1.2" opacity=".45"/>
+    </svg>
+    <div class="brand-type">
+      <span class="brand-name">Smart Motor Guardian</span>
+      <span class="brand-sub">Supervision · Banc 01</span>
+    </div>
+  </div>
+
+  <div class="topbar-meta">
+    <div class="chip" id="linkChip">
+      <span class="chip-dot" aria-hidden="true"></span>
+      <span id="linkText">SIMULATION</span>
+      <span class="chip-sep" aria-hidden="true"></span>
+      <span class="chip-detail" id="linkDetail">données locales</span>
+    </div>
+    <div class="clock">
+      <span class="clock-time" id="clockTime">--:--:--</span>
+      <span class="clock-date" id="clockDate">—</span>
+    </div>
+  </div>
+</header>
+
+<main class="shell">
+  <div class="system-rail" id="systemRail" data-state="normal">
+    <div class="rail-left">
+      <span class="rail-eyebrow">Système</span>
+      <span class="lamp-inline" aria-hidden="true"></span>
+      <strong class="rail-state" id="railState">NORMAL</strong>
+      <span class="rail-msg" id="railMsg">Surveillance active — moteur CC 12 V</span>
+    </div>
+    <div class="rail-right">
+      <span class="rail-stat"><i>Rafraîch.</i><b id="railUpdate">1 s</b></span>
+      <span class="rail-stat"><i>Session</i><b id="uptime">00:00:00</b></span>
+      <button class="btn btn-ghost btn-ack" id="ackBtn" type="button" disabled>
+        Acquitter
+        <span class="badge" id="ackCount" hidden>0</span>
+      </button>
+    </div>
+  </div>
+
+  <section class="hero" aria-label="Vue du banc d'essai">
+    <article class="panel machine-panel">
+      <header class="panel-head">
+        <div>
+          <span class="eyebrow">Banc d'essai · 01</span>
+          <h2>Moteur CC 12 V</h2>
+        </div>
+        <span class="tag" id="motorTag">— tr/min</span>
+      </header>
+
+      <div class="machine-stage is-running" id="machineStage">
+        <svg class="machine-svg" viewBox="0 0 620 350" role="img" aria-label="Schéma du moteur, de son alimentation et des quatre capteurs">
+          <defs>
+            <linearGradient id="steel" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#3b4b52"/>
+              <stop offset=".42" stop-color="#243138"/>
+              <stop offset="1" stop-color="#121a1e"/>
+            </linearGradient>
+            <linearGradient id="steelCap" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#1a2529"/>
+              <stop offset=".5" stop-color="#33434a"/>
+              <stop offset="1" stop-color="#141d21"/>
+            </linearGradient>
+            <linearGradient id="shaftGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#7d8d93"/>
+              <stop offset=".5" stop-color="#c3d0d4"/>
+              <stop offset="1" stop-color="#5c6b71"/>
+            </linearGradient>
+            <radialGradient id="heat">
+              <stop offset="0" stop-color="#ff7a2f" stop-opacity=".85"/>
+              <stop offset=".55" stop-color="#ff5b1a" stop-opacity=".28"/>
+              <stop offset="1" stop-color="#ff5b1a" stop-opacity="0"/>
+            </radialGradient>
+            <linearGradient id="board" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#173038"/>
+              <stop offset="1" stop-color="#0e1d23"/>
+            </linearGradient>
+          </defs>
+
+          <!-- sol -->
+          <line x1="26" y1="296" x2="594" y2="296" stroke="#1d2a2f" stroke-width="1"/>
+          <g stroke="#1a262b" stroke-width="1" opacity=".7">
+            <path d="M40 296l-8 10M64 296l-8 10M88 296l-8 10M112 296l-8 10M136 296l-8 10M160 296l-8 10M184 296l-8 10M208 296l-8 10M232 296l-8 10M256 296l-8 10M280 296l-8 10M304 296l-8 10M328 296l-8 10M352 296l-8 10M376 296l-8 10M400 296l-8 10M424 296l-8 10M448 296l-8 10M472 296l-8 10M496 296l-8 10M520 296l-8 10M544 296l-8 10M568 296l-8 10"/>
+          </g>
+
+          <!-- chaleur -->
+          <ellipse id="heatGlow" cx="255" cy="186" rx="205" ry="104" fill="url(#heat)" opacity="0"/>
+
+          <!-- câblage -->
+          <path d="M120 150C86 156 70 206 66 248" fill="none" stroke="#7c2a24" stroke-width="3.5" stroke-linecap="round"/>
+          <path d="M120 198C96 212 84 232 82 252" fill="none" stroke="#2c3236" stroke-width="3.5" stroke-linecap="round"/>
+
+          <!-- moteur -->
+          <g id="motorShake" class="motor-shake">
+            <path d="M168 226h34l-6 40h-28z" fill="#1a2428" stroke="#2c3b41"/>
+            <path d="M326 226h34l6 40h-28z" fill="#1a2428" stroke="#2c3b41"/>
+            <rect x="140" y="118" width="250" height="112" rx="26" fill="url(#steel)" stroke="#3a4b52" stroke-width="1.5"/>
+            <g stroke="#0b1114" stroke-width="4" opacity=".55">
+              <path d="M164 130v88M178 130v88M192 130v88M206 130v88M220 130v88M234 130v88M248 130v88M262 130v88M276 130v88M290 130v88M304 130v88M318 130v88M332 130v88M346 130v88M360 130v88M374 130v88"/>
+            </g>
+            <g stroke="#56676e" stroke-width="1" opacity=".35">
+              <path d="M168 130v88M182 130v88M196 130v88M210 130v88M224 130v88M238 130v88M252 130v88M266 130v88M280 130v88M294 130v88M308 130v88M322 130v88M336 130v88M350 130v88M364 130v88M378 130v88"/>
+            </g>
+            <ellipse cx="140" cy="174" rx="26" ry="56" fill="url(#steelCap)" stroke="#35464d"/>
+            <ellipse cx="390" cy="174" rx="28" ry="56" fill="url(#steelCap)" stroke="#3d4e55"/>
+            <rect x="414" y="167" width="58" height="14" rx="7" fill="url(#shaftGrad)"/>
+            <rect x="140" y="112" width="36" height="18" rx="3" fill="#1c282d" stroke="#3b4c53"/>
+            <circle cx="158" cy="121" r="3" fill="#ff4d4d" opacity=".9"/>
+            <circle cx="158" cy="121" r="6" fill="#ff4d4d" opacity=".18"/>
+
+            <g class="rotor" id="rotor">
+              <circle cx="472" cy="174" r="36" fill="#162025" stroke="#40545c" stroke-width="1.5"/>
+              <circle cx="472" cy="174" r="27" fill="#0e1619" stroke="#2d3e45"/>
+              <g stroke="#4c626b" stroke-width="3" stroke-linecap="round">
+                <path d="M472 148v14M472 186v14M446 174h14M484 174h14"/>
+              </g>
+              <path d="M472 152v10" stroke="#ffa62b" stroke-width="4" stroke-linecap="round"/>
+              <circle cx="472" cy="174" r="5" fill="#8b9aa0"/>
+            </g>
+          </g>
+
+          <!-- DS18B20 -->
+          <g>
+            <path d="M194 100v-22c0-8 6-12 14-12" fill="none" stroke="#5d737c" stroke-width="1.6"/>
+            <rect x="188" y="96" width="13" height="18" rx="3" fill="#8d9ca2" stroke="#c2ced2" stroke-width=".8"/>
+            <text x="96" y="48" class="svg-k">DS18B20</text>
+            <text x="96" y="60" class="svg-v">TEMPÉRATURE CARCASSE</text>
+            <path d="M148 54c22 2 32 24 40 40" fill="none" stroke="#33464e" stroke-width="1" stroke-dasharray="2 4"/>
+            <circle cx="189" cy="96" r="2" fill="#ffa62b"/>
+          </g>
+
+          <!-- MPU6050 -->
+          <g>
+            <rect x="286" y="99" width="32" height="17" rx="2" fill="url(#board)" stroke="#2f5560"/>
+            <rect x="292" y="103" width="8" height="6" rx="1" fill="#0a1215" stroke="#3f6a76" stroke-width=".6"/>
+            <circle cx="310" cy="108" r="1.6" fill="#ffa62b"/>
+            <text x="268" y="52" class="svg-k">MPU6050</text>
+            <text x="268" y="64" class="svg-v">VIBRATIONS · ACCÉLÉRATIONS</text>
+            <path d="M302 68v28" fill="none" stroke="#33464e" stroke-width="1" stroke-dasharray="2 4"/>
+            <circle cx="302" cy="98" r="2" fill="#7be0a8"/>
+          </g>
+
+          <!-- TCRT5000 -->
+          <g>
+            <path d="M452 120h40v12h-5v-5h-30v5h-5z" fill="#111a1e" stroke="#3a5058"/>
+            <circle cx="461" cy="126" r="2.4" fill="#ff5c5c"/>
+            <circle cx="483" cy="126" r="2.4" fill="#69c8ff"/>
+            <text x="516" y="116" class="svg-k">TCRT5000</text>
+            <text x="516" y="128" class="svg-v">VITESSE · TR/MIN</text>
+            <path d="M512 120h-16" fill="none" stroke="#33464e" stroke-width="1" stroke-dasharray="2 4"/>
+            <circle cx="494" cy="120" r="2" fill="#69c8ff"/>
+          </g>
+
+          <!-- INA226 -->
+          <g>
+            <rect x="42" y="194" width="44" height="28" rx="3" fill="url(#board)" stroke="#2f5560"/>
+            <rect x="49" y="200" width="12" height="9" rx="1" fill="#0a1215" stroke="#3f6a76" stroke-width=".6"/>
+            <circle cx="78" cy="204" r="1.6" fill="#7be0a8"/>
+            <text x="34" y="180" class="svg-k">INA226</text>
+            <text x="34" y="192" class="svg-v">TENSION · COURANT</text>
+            <path d="M64 192v2" stroke="#33464e" stroke-width="1" stroke-dasharray="2 3"/>
+          </g>
+
+          <!-- alimentation -->
+          <g>
+            <rect x="34" y="252" width="58" height="34" rx="3" fill="#131d21" stroke="#31424a"/>
+            <circle cx="48" cy="261" r="3.5" fill="#243339" stroke="#4a606a"/>
+            <circle cx="78" cy="261" r="3.5" fill="#243339" stroke="#4a606a"/>
+            <text x="40" y="280" class="svg-v">ALIM 12 V</text>
+          </g>
+
+          <!-- désignation du moteur -->
+          <text x="290" y="286" text-anchor="middle" class="svg-v" opacity=".7">ZGB37RG · 12 V · 300 tr/min</text>
+        </svg>
+      </div>
+
+      <footer class="sensor-strip">
+        <span class="sensor-chip"><i class="ok"></i>DS18B20</span>
+        <span class="sensor-chip"><i class="ok"></i>MPU6050</span>
+        <span class="sensor-chip"><i class="ok"></i>INA226</span>
+        <span class="sensor-chip"><i class="ok"></i>TCRT5000</span>
+        <span class="strip-note" id="stripNote">4/4 capteurs · 1 Hz</span>
+      </footer>
+    </article>
+
+    <div class="hero-side">
+      <article class="panel state-panel" id="statePanel" data-state="normal">
+        <header class="panel-head">
+          <div>
+            <span class="eyebrow">État du moteur</span>
+            <h2 class="sr-only">État général du moteur</h2>
+          </div>
+          <div class="tower" aria-hidden="true">
+            <span class="tower-lamp lamp-red"></span>
+            <span class="tower-lamp lamp-amber"></span>
+            <span class="tower-lamp lamp-green"></span>
+          </div>
+        </header>
+
+        <div class="state-body">
+          <div class="state-main">
+            <p class="state-code">Code 01 · <span id="stateHint">Nominal</span></p>
+            <h1 class="state-label" id="stateLabel">NORMAL</h1>
+            <p class="state-msg" id="stateMsg" aria-live="polite">Tous les paramètres sont dans les limites de fonctionnement.</p>
+          </div>
+          <svg class="buzzer" viewBox="0 0 48 40" aria-hidden="true">
+            <path d="M7 16h7l9-8v24l-9-8H7z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+            <path class="wave wave-1" d="M28 13c3.5 4.5 3.5 9.5 0 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            <path class="wave wave-2" d="M34 9c6.5 7 6.5 15 0 22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+        </div>
+
+        <div class="domains" id="domains" aria-label="État par domaine"></div>
+
+        <!-- Miroir de l'écran OLED 0,96" (SSD1306) monté sur le banc.
+             Décoratif pour la page : les mêmes valeurs sont déjà lisibles
+             dans les cartes de mesure, d'où le aria-hidden. -->
+        <div class="oled" aria-hidden="true">
+          <div class="oled-screen" id="oledScreen" data-state="normal">
+            <p class="oled-line oled-title">SMART MOTOR GUARDIAN</p>
+            <p class="oled-line">
+              <span class="oled-state" id="oledState">ATTENTE</span>
+              <span id="oledTemp">--.-C</span>
+              <span id="oledVib">-.--G</span>
+            </p>
+            <p class="oled-line">
+              <span id="oledCur">--.--A</span>
+              <span id="oledVolt">--.--V</span>
+              <span id="oledRpm">---RPM</span>
+            </p>
+          </div>
+          <span class="oled-cap">Écran local<br>SSD1306 · 0,96″</span>
+        </div>
+
+        <div class="state-foot">
+          <span>Dernier incident</span>
+          <strong id="lastIncident">—</strong>
+        </div>
+      </article>
+
+      <div class="readouts" id="readouts"></div>
+    </div>
+  </section>
+
+  <section class="grid-mid">
+    <article class="panel chart-panel">
+      <header class="panel-head chart-head">
+        <div>
+          <span class="eyebrow">Acquisition · temps réel</span>
+          <h2>Tendance des mesures</h2>
+        </div>
+        <div class="chart-controls">
+          <div class="tabs" role="tablist" aria-label="Mesure affichée" id="metricTabs"></div>
+          <label class="select">
+            <span class="sr-only">Période affichée</span>
+            <select id="rangeSel">
+              <option value="300000">5 minutes</option>
+              <option value="1800000">30 minutes</option>
+              <option value="7200000">2 heures</option>
+              <option value="43200000" selected>12 heures</option>
+            </select>
+          </label>
+        </div>
+      </header>
+
+      <div class="chart-summary">
+        <p class="chart-value"><span id="chartValue">—</span><span class="chart-unit" id="chartUnit"></span></p>
+        <dl class="chart-stats">
+          <div><dt>Seuil critique</dt><dd id="statThreshold">—</dd></div>
+          <div><dt>Moyenne</dt><dd id="statAvg">—</dd></div>
+          <div><dt>Min</dt><dd id="statMin">—</dd></div>
+          <div><dt>Max</dt><dd id="statMax">—</dd></div>
+        </dl>
+      </div>
+
+      <div class="chart-wrap" id="chartWrap">
+        <canvas id="chart" role="img" aria-label="Courbe de la mesure sélectionnée"></canvas>
+        <div class="chart-tip" id="chartTip" hidden></div>
+      </div>
+    </article>
+
+    <article class="panel alerts-panel">
+      <header class="panel-head">
+        <div>
+          <span class="eyebrow">Trace</span>
+          <h2>Journal des événements</h2>
+        </div>
+        <span class="count-pill" id="eventCount">0</span>
+      </header>
+      <ol class="log" id="log"></ol>
+      <footer class="log-foot"><span class="dot-live"></span>Enregistrement continu · 40 derniers</footer>
+    </article>
+  </section>
+
+  <section class="grid-bottom">
+    <article class="panel thresholds-panel">
+      <header class="panel-head">
+        <div>
+          <span class="eyebrow">Configuration</span>
+          <h2>Seuils de déclenchement</h2>
+        </div>
+        <span class="tag tag-dim">Figés pour l'essai</span>
+      </header>
+      <div class="table-scroll">
+        <table class="thresholds">
+          <thead>
+            <tr>
+              <th scope="col">Paramètre</th>
+              <th scope="col">Capteur</th>
+              <th scope="col" class="th-band">Normal</th>
+              <th scope="col" class="th-band">Alerte</th>
+              <th scope="col" class="th-band">Critique</th>
+              <th scope="col" class="th-combined">Seuils</th>
+              <th scope="col">Mesure</th>
+            </tr>
+          </thead>
+          <tbody id="thresholdBody"></tbody>
+        </table>
+      </div>
+    </article>
+
+    <article class="panel bench-panel">
+      <header class="panel-head">
+        <div>
+          <span class="eyebrow">Protocole</span>
+          <h2>Essais de validation</h2>
+        </div>
+        <span class="tag tag-dim">Cahier des charges</span>
+      </header>
+      <ol class="tests" id="tests"></ol>
+      <p class="bench-note">Les boutons pilotent le simulateur intégré pour reproduire les essais 2 et 3 devant le jury.</p>
+    </article>
+  </section>
+
+  <footer class="foot">
+    <span class="foot-name">Smart Motor Guardian · v1.0</span>
+    <span class="foot-sensors">ESP32 / MPU6050 / DS18B20 / INA226 / TCRT5000 / SSD1306</span>
+    <button class="linklike" id="csvBtn" type="button">Exporter les mesures (CSV)</button>
+  </footer>
+</main>
+
+<noscript><p class="noscript">Activez JavaScript pour afficher la supervision temps réel.</p></noscript>
+<script src="app.js"></script>
+</body>
+</html>
