@@ -5,6 +5,7 @@
 [![Dernier commit](https://img.shields.io/github/last-commit/FYI88/ESP32interface?label=dernier%20commit&color=69c8ff)](https://github.com/FYI88/ESP32interface/commits/main)
 ![Dépendances](https://img.shields.io/badge/d%C3%A9pendances-0-42e3a4)
 ![Build](https://img.shields.io/badge/build-aucun-69c8ff)
+![Fichier](https://img.shields.io/badge/interface-1%20fichier-9eb0ff)
 ![Cible](https://img.shields.io/badge/cible-ESP32%20%C2%B7%20LittleFS-e7352c)
 ![3D](https://img.shields.io/badge/3D-WebGL%202-9eb0ff)
 
@@ -13,79 +14,92 @@ Supervision temps réel du banc **Smart Motor Guardian** : motoréducteur **ZGB3
 par MPU6050, DS18B20, INA226 et TCRT5000, avec écran OLED SSD1306, trois voyants et un
 buzzer.
 
-HTML / CSS / JavaScript natifs, **sans build ni dépendance** : les fichiers se servent
-tels quels depuis le LittleFS de l'ESP32. La vue 3D utilise WebGL 2 ; sans WebGL 2, une
-vue ASCII de repli s'affiche et le reste de la supervision fonctionne.
+L'interface tient dans **un seul fichier `index.html`** : laboratoire 3D du banc, télémétrie,
+journal des événements et nomenclature. HTML / CSS / JavaScript natifs, Three.js embarqué
+dans la page, polices et icônes en `data:` — **aucune requête réseau, aucun build**. Le
+fichier se dépose tel quel dans le LittleFS de l'ESP32 et s'ouvre aussi par double-clic.
 
 **Démo en ligne : <https://gsea2f.vercel.app>**
 
-![Banc d'essai et télémétrie](docs/apercu-banc.webp)
+![Laboratoire 3D et télémétrie](docs/apercu-banc.webp)
 
-| Télémétrie — panneaux Grafana | Labo 3D plein écran |
+| Télémétrie — disposition Grafana | Essai 3 — poche chaude, état Critique |
 | --- | --- |
-| ![Télémétrie](docs/apercu-grafana.webp) | ![Labo 3D](docs/apercu-lab.webp) |
+| ![Grafana](docs/apercu-grafana.webp) | ![Critique](docs/apercu-critical.webp) |
 
 Vue mobile (390 px) :
 
-<img src="docs/apercu-mobile.webp" alt="Vue mobile de la supervision" width="300">
+<img src="docs/apercu-mobile.webp" alt="Vue mobile du laboratoire 3D" width="300">
 
 ---
 
 ## 1. Aperçu
 
-Trois états, hérités du cahier des charges et identiques côté ESP32 et côté page :
+Trois états, hérités du cahier des charges :
 
 | État | Signification | Sorties locales |
 | --- | --- | --- |
-| **NORMAL** | Tout est dans les limites | LED verte · aucune alarme |
-| **WARNING** | Un seuil d'alerte est franchi | LED ambre · bip court |
-| **CRITICAL** | Un seuil critique est franchi | LED rouge · buzzer continu · défaut mémorisé |
+| **Normal** | Tout est dans les limites | LED verte · aucune alarme |
+| **Alerte** | Un seuil d'alerte est franchi | LED ambre · bip court |
+| **Critique** | Un seuil critique est franchi | LED rouge · buzzer continu · défaut mémorisé |
 
-Le moteur n'est pas seulement mesuré : il est **représenté**. La page affiche un jumeau
-numérique 3D du banc, alimenté par les mêmes mesures que les jauges et les courbes.
+Le moteur n'est pas seulement mesuré : il est **représenté**. La scène 3D est un jumeau
+numérique du banc — disque qui tourne à la vitesse mesurée, écran OLED texturé avec les
+mêmes valeurs, masse de lestage ou poche chauffante pendant les essais, voyants et
+signalisation.
+
+Cinq grandeurs sont suivies : **vitesse**, **tension**, **courant**, **température** et
+**vibrations**, chacune avec sa courbe sur 60 secondes.
 
 ## 2. Démarrage rapide
 
-| Mode | Commande | Ce que vous voyez |
+| Mode | Comment | Ce que vous voyez |
 | --- | --- | --- |
-| **Simulation** | ouvrir `index.html` | 12 h d'historique simulé, essais cliquables |
-| **Serveur local** | `python -m http.server 8080` puis `http://localhost:8080/` | idem, via HTTP |
-| **ESP32 (point d'accès)** | rejoindre `SmartMotor`, ouvrir `http://192.168.4.1` | télémétrie réelle, essais désactivés |
-| **ESP32 (source imposée)** | `index.html?source=http&url=/data` | force la source HTTP |
-| **ESP32 (WebSocket)** | `index.html?source=ws&url=ws://192.168.4.1:81/` | flux poussé au lieu du sondage |
+| **Simulation** | ouvrir `index.html` | banc animé, 60 s d'historique, les trois essais |
+| **Serveur local** | `python -m http.server 8080` puis `http://localhost:8080/` | idem, avec Web Serial disponible |
+| **ESP32 (point d'accès)** | rejoindre le Wi-Fi `SmartMotor`, ouvrir `http://192.168.4.1` | la page servie par le banc |
+| **ESP32 (USB série)** | bouton **ESP32** → *USB série*, 115200 bauds | une ligne JSON par mesure |
+| **ESP32 (Wi-Fi / HTTP)** | bouton **ESP32** → *Wi-Fi / HTTP*, URL du point (ex. `http://192.168.4.1/data`) | sondage JSON à 1 Hz |
+
+Le dialogue **Connexion ESP32** documente lui-même le format attendu et le protocole de
+commande optionnel.
+
+> [!NOTE]
+> **USB série (Web Serial)** demande Chrome ou Edge sur ordinateur, et une page servie en
+> HTTPS ou en `localhost`. C'est la liaison qui fonctionne aussi depuis la démo Vercel.
+>
+> **Wi-Fi / HTTP** ne peut pas interroger `http://192.168.4.1` depuis une page servie en
+> HTTPS : le navigateur bloque le contenu mixte. Ouvrez la page du banc (servie par
+> l'ESP32) pour cette liaison.
 
 En mode ESP32, rien n'est inventé : pas d'historique fabriqué, pas d'essai simulé (ils se
-font sur le banc physique). La puce passe à `ESP32 · HTTP · 1 Hz`, le bandeau à
-`banc réel`, et la reconnexion est automatique.
-
-> **Détection automatique.** Si la page est servie en HTTP sans paramètre, elle sonde une
-> fois `data` puis `api/telemetry`. Une trame JSON valide suffit à basculer en mode réel :
-> ouvrir `http://192.168.4.1` est donc la seule manœuvre nécessaire. La sonde n'est pas
-> exécutée en HTTPS ni en `file://`, pour ne pas retarder la démo hébergée.
+font sur le banc physique). L'état affiché est celui transmis par le firmware, le bandeau
+indique la liaison (`ESP32 · USB série` ou `ESP32 · Wi-Fi`) et la reconnexion est
+automatique.
 
 ## 3. L'interface
 
-Quatre sections numérotées, reliées par la barre de navigation :
+Une seule scène, quatre zones :
 
-| Section | Contenu |
+| Zone | Contenu |
 | --- | --- |
-| Bandeau système | État global, étape GRAFCET active, session, **Son**, **Acquitter** |
-| **[01] Banc d'essai** | Jumeau numérique 3D + panneau d'état : voyants, buzzer, mesures en pointillés, domaines, miroir OLED |
-| **[02] Télémétrie** | Tableau de bord au format **Grafana** : jauges à seuils, tendance avec zones d'alerte, journal (Logs), séries par capteur ; rangées repliables, sélecteur de période, export CSV |
-| **[03] Automatisme** | **Synoptique ASCII** avec valeurs en direct, **GRAFCET** dont l'étape active s'allume, **moniteur série** (trames JSON, événements), seuils avec barres ASCII |
-| **[04] Protocole & matériel** | Les trois essais du cahier des charges et la nomenclature de `list.pdf` |
+| **Bandeau** | Nom, fiche **ZGB37RG**, état (Normal / Alerte / Critique), liaison · **Journal**, **Nomenclature**, **ESP32** |
+| **Scène 3D** | Banc complet, orbite à la souris ou au doigt, molette pour zoomer, clic sur une pièce → fiche d'inspection ; colonne caméra (recentrer, zoom, rotation automatique, repères, plein écran) |
+| **Télémétrie** | Cinq cartes avec valeur, seuils et sparkline 60 s ; le bouton **Grafana** déplie les jauges à seuils et les courbes détaillées |
+| **Barre du bas** | **Essai** (Normal / Déséquilibre / Poche chaude), **Vitesse simulée** (0–300 tr/min), **Plateau** (Studio / Paillasse), **Disposition** (Compact / Grafana / Immersif) |
 
-### Labo 3D plein écran
+Deux boutons de la barre du bas changent le décor sans toucher aux mesures : **Paillasse**
+(plan de travail) ou **Studio** (fond neutre). La disposition **Immersif** masque les
+panneaux ; le bouton flottant ou `Échap` les rétablit.
 
-Cliquer la vue 3D (ou **Ouvrir le labo 3D**, ou `Entrée` quand la vue a le focus) la déplie
-en plein écran : c'est la scène de `smg-3d-lab.html`, avec son panneau Grafana, ses
-dispositions **Compact / Grafana / Immersif**, ses plateaux **Paillasse / Studio**, les
-essais et la nomenclature. **← Tableau de bord**, `Échap` ou le bouton Précédent du
-navigateur ramènent à la vue d'ensemble. L'URL `index.html#labo-3d` ouvre directement le labo.
+Le **Journal** conserve les 250 derniers événements dans le navigateur : alertes de seuil,
+essais, connexion, trames reçues ou messages envoyés par le firmware. Filtre par niveau
+(Informations / Alertes / Erreurs) et **export CSV**. **Nomenclature** liste le matériel du
+banc, chaque ligne ouvrant la fiche 3D correspondante.
 
-La scène n'a pas de simulation propre : elle affiche exactement les données du tableau de
-bord (rotation à la vitesse mesurée, carcasse qui rougit, vibrations, voyant actif, écran
-OLED texturé, masse excentrée et poche chaude pendant les essais 2 et 3).
+Accessibilité : navigation clavier complète, focus visible, `Échap` pour fermer panneaux et
+dialogues, contrastes AA, animations coupées avec `prefers-reduced-motion`. Sans WebGL 2,
+la scène est remplacée par un message et la télémétrie reste pleinement utilisable.
 
 ## 4. Du capteur à l'écran
 
@@ -96,7 +110,7 @@ Internet, aucune dépendance à un service extérieur.
 flowchart TB
   HOST["Téléphone / ordinateur<br/>navigateur"]
   ESP["ESP32 DevKit V1<br/>point d'accès Wi-Fi<br/>serveur Web + seuils"]
-  HOST <-->|"Wi-Fi « SmartMotor »<br/>GET / · GET /data"| ESP
+  HOST <-->|"Wi-Fi « SmartMotor »<br/>page + JSON, ou USB série"| ESP
 
   subgraph ENTREES["Entrées — capteurs"]
     M1["MPU6050<br/>vibration · I²C"]
@@ -136,15 +150,15 @@ sequenceDiagram
   participant S as Sorties
 
   N->>E: GET / (une seule fois)
-  E-->>N: page, styles, scripts
+  E-->>N: index.html
+  N->>E: Connexion USB série ou Wi-Fi / HTTP
   loop toutes les secondes
     E->>C: lecture
     C-->>E: °C · g · A · V · tr/min
-    E->>E: seuils → NORMAL / WARNING / CRITICAL
+    E->>E: seuils → status
     E->>S: LED, OLED, buzzer
-    N->>E: GET /data
-    E-->>N: trame JSON
-    N->>N: jauges, courbe, journal, 3D
+    E-->>N: trame JSON (ligne série ou GET /data)
+    N->>N: jauges, courbes, 3D, journal
   end
 ```
 
@@ -202,9 +216,9 @@ moins de l'alimentation 12 V, ESP32, LM2596 et IBT-2.
 | --- | --- |
 | 4 | DS18B20 (1-Wire, 4,7 kΩ vers 3V3) |
 | 13 | Buzzer |
-| 14 | LED rouge (CRITICAL) |
+| 14 | LED rouge (Critique) |
 | 21 / 22 | I²C : MPU6050, INA226, OLED |
-| 25 / 26 | LED verte (NORMAL) / LED ambre (WARNING) |
+| 25 / 26 | LED verte (Normal) / LED ambre (Alerte) |
 | 27 | TCRT5000 (impulsion par tour) |
 | 32 | IBT-2 `RPWM` (PWM 20 kHz) |
 
@@ -250,33 +264,70 @@ Remarques de montage :
 
 1. Sur le téléphone, rejoindre le Wi-Fi **`SmartMotor`**, mot de passe **`12345678`**.
    L'appareil peut annoncer « pas d'Internet » : rester connecté.
-2. Ouvrir `http://192.168.4.1`. La page se charge depuis le LittleFS de l'ESP32 et bascule
-   seule en télémétrie réelle.
-3. Pour contrôler les données brutes : `http://192.168.4.1/data` renvoie une ligne JSON.
+2. Ouvrir `http://192.168.4.1`. La page se charge depuis le LittleFS de l'ESP32.
+3. Dans le bandeau, ouvrir **ESP32** et choisir la liaison : **Wi-Fi / HTTP** vers
+   `http://192.168.4.1/data`, ou **USB série** à 115200 bauds sur l'ordinateur.
+4. Pour contrôler les données brutes : `http://192.168.4.1/data` renvoie une ligne JSON.
+
+> [!IMPORTANT]
+> La page pèse ~1,55 Mo : le schéma de partitions par défaut (1,5 Mo de SPIFFS) est trop
+> juste. Choisir une table avec **au moins 2 Mo** de LittleFS, ou servir la page depuis le
+> dépôt et se connecter en **USB série**.
 
 ### Contrat JSON
 
 ```json
-{ "ts": 1765042141000, "temperature": 41.6, "vibration": 0.13, "current": 0.82, "voltage": 12.05, "rpm": 296 }
+{ "rpm": 296, "vol": 12.05, "cur": 0.82, "temp": 41.6, "vib": 0.13, "status": "normal" }
 ```
 
-Alias acceptés : `temp`/`t`, `vib`/`v`, `courant`/`i`, `tension`/`u`, `speed`/`vitesse`,
-`timestamp`. `ts` en millisecondes ou en secondes, optionnel. Un tableau est accepté (la
-dernière trame est utilisée). Un champ manquant reprend la valeur précédente. La puissance
-n'est pas transmise : elle est calculée (`U × I`).
+| Grandeur | Champs acceptés |
+| --- | --- |
+| Vitesse | `rpm` · `speed_rpm` · `speed` |
+| Tension | `vol` · `voltage` · `voltage_v` |
+| Courant | `cur` · `current` · `current_a` |
+| Température | `temp` · `temperature` · `temp_c` · `temperature_c` |
+| Vibrations | `vib` · `vibration` · `vibration_g` |
+
+- Une trame peut être **partielle** : un champ absent conserve la valeur précédente.
+- `status` (facultatif) fixe l'état du bandeau : `normal`/`ok`/`info`, `warning`/`warn`/`alerte`,
+  `critical`/`critique`/`error`.
+- Un **événement** peut être envoyé seul ou avec les mesures :
+  `{"event": "Moteur prêt", "level": "info"}` — il rejoint le journal.
+- En USB, une **ligne JSON par mesure** ; en HTTP, un objet par réponse à `GET /data`.
+- Depuis la démo hébergée (autre origine), ajouter l'en-tête CORS au serveur :
 
 ```cpp
 server.on("/data", HTTP_GET, [](AsyncWebServerRequest *r) {
-  String j = "{\"temperature\":" + String(readDS18B20(), 2) +
-             ",\"vibration\":"  + String(readVibration(), 3) +
-             ",\"current\":"    + String(ina.getCurrent(), 3) +
-             ",\"voltage\":"    + String(ina.getBusVoltage(), 3) +
-             ",\"rpm\":"        + String(rpm) + "}";
+  String j = "{\"rpm\":" + String(rpm) +
+             ",\"vol\":" + String(ina.getBusVoltage(), 3) +
+             ",\"cur\":" + String(ina.getCurrent(), 3) +
+             ",\"temp\":" + String(readDS18B20(), 2) +
+             ",\"vib\":" + String(readVibration(), 3) + "}";
   r->send(200, "application/json", j);
 });
-// Page servie depuis un autre hôte (démo Vercel, serveur local) :
 DefaultHeaders::Instance().addHeader("Access-Control-Allow-Origin", "*");
 ```
+
+### Commande moteur (facultatif) — protocole `smg/1`
+
+L'interface est en **lecture seule** par défaut. Pour afficher les commandes **Démarrer**,
+**Arrêter** et la consigne, la télémétrie doit décrire le contrôleur :
+
+```json
+{"rpm":0,"control":{"protocol":"smg/1","enabled":true,"running":false,"max_rpm":30,"target_rpm":0}}
+```
+
+Les actions partent en JSON par ligne sur l'USB, ou en `POST` vers le chemin voisin
+(`/api/telemetry` → `/api/control`) :
+
+```json
+{"protocol":"smg/1","id":".","action":"start","rpm":10}
+```
+
+`start`, `set_speed` et `stop`. La trame suivante doit renvoyer `ack` (l'`id` reçu),
+`accepted` (booléen) et l'état actualisé. Sans confirmation sous 5 s, vérifier le banc avant
+de se reconnecter. **Déconnecter n'arrête pas le moteur** et le bouton Arrêter ne remplace
+pas l'arrêt d'urgence physique.
 
 > Le guide d'origine, avec ses diagrammes UML de déploiement, de séquence et d'états, est
 > conservé tel quel dans [`docs/guide-esp32.en.html`](docs/guide-esp32.en.html) (anglais).
@@ -285,53 +336,31 @@ DefaultHeaders::Instance().addHeader("Access-Control-Allow-Origin", "*");
 
 | Grandeur | Capteur | Alerte | Critique |
 | --- | --- | --- | --- |
+| Vitesse | TCRT5000 | ± 10 % de la consigne | ± 20 % de la consigne |
 | Température | DS18B20 | ≥ 50 °C | ≥ 65 °C |
 | Vibrations | MPU6050 | ≥ 0,35 g | ≥ 0,70 g |
 | Courant | INA226 | ≥ 1,2 A | ≥ 2,0 A |
 | Tension | INA226 | ≤ 11 V · ≥ 13 V | ≤ 10 V · ≥ 14 V |
-| Vitesse | TCRT5000 | ≤ 270 · ≥ 330 tr/min | ≤ 240 · ≥ 360 tr/min |
-| Puissance | U × I | ≥ 15 W | ≥ 24 W |
 
-Valeurs alignées sur le matériel : régime nominal ~296 tr/min, ~0,8 A, fusibles 5 A. Elles
-se modifient dans le tableau `METRICS` de `app.js` — et dans le sketch, qui applique les
-mêmes limites.
-
-```mermaid
-stateDiagram-v2
-  direction LR
-  [*] --> NORMAL
-  NORMAL --> WARNING: un seuil d'alerte est franchi
-  WARNING --> NORMAL: retour sous les seuils
-  WARNING --> CRITICAL: un seuil critique est franchi
-  CRITICAL --> CRITICAL: défaut mémorisé
-  CRITICAL --> NORMAL: acquittement + mesures revenues
-```
-
-**GRAFCET** — X0 initialisation · X1 NORMAL · X2 WARNING · X3 CRITICAL.
-X2 revient à X1 dès que les mesures repassent sous les seuils. **X3 est mémorisée** :
-après un défaut critique, l'état reste CRITICAL jusqu'à l'**acquittement** *et* au retour
-des mesures. Acquitter pendant le défaut coupe le buzzer (icône barrée) sans réarmer.
-
-**Buzzer** : bip court en alerte, alarme en défaut. Le bouton **Son** reproduit le buzzer
-dans le navigateur (désactivé par défaut, les navigateurs interdisant l'audio avant une
-interaction).
+En simulation, ces seuils sont appliqués par la page (la vitesse se juge par rapport à la
+consigne, par défaut 30 tr/min). En mode ESP32, **le firmware fait foi** : c'est son champ
+`status` qui pilote le bandeau, le journal et la couleur de la scène.
 
 > [!IMPORTANT]
 > Les seuils de vibration (0,35 g / 0,70 g) sont des valeurs **choisies pour la
 > simulation**, pas des valeurs mesurées sur ce moteur. Lancer l'essai 1, relever la
-> vibration réelle, puis ajuster ces deux valeurs dans le sketch (`lvHi(vib, …)`) et dans
-> la page pour que le fonctionnement normal reste en NORMAL.
+> vibration réelle, puis ajuster ces deux valeurs dans le sketch et dans la page.
 
 ## 8. Essais de validation
 
 | Essai | Effet sur le banc 3D | Résultat attendu |
 | --- | --- | --- |
-| 1 · Normal | — | X1 NORMAL |
-| 2 · Déséquilibre mécanique | masse excentrée (rondelles de lestage) sur le disque | vibrations ~0,52 g → X2 WARNING en ~2 s |
-| 3 · Élévation de température | poche chauffante contre la carcasse, qui rougit | ≥ 65 °C → X3 CRITICAL en ~12 s, mémorisé |
+| 1 · Normal | — | valeurs nominales, état **Normal** |
+| 2 · Déséquilibre | masse de lestage sur le disque, régime qui décroche | ~27 tr/min, ~1,3 A, vibrations ~0,8 g → **Critique** |
+| 3 · Poche chaude | poche chauffante sur la carcasse | ≥ 65 °C en une dizaine de secondes → **Critique** |
 
-En mode ESP32, les boutons sont désactivés : les essais se déroulent sur le banc physique
-et la page se contente de les constater.
+Ces essais n'existent qu'en simulation. En mode ESP32, ils se déroulent sur le banc physique
+et la page se contente de constater.
 
 ## 9. Matériel du banc
 
@@ -350,7 +379,7 @@ et la page se contente de les constater.
 | Actionneur | Motoréducteur ZGB37RG 12 V, 300 tr/min | disque + moyeu |
 
 La nomenclature complète, avec quantités, figure dans le cahier des charges et dans la
-section **[04]** de l'interface (`[■]` = élément modélisé en 3D).
+fenêtre **Nomenclature** de l'interface.
 
 ## 10. Dépannage
 
@@ -363,42 +392,34 @@ section **[04]** de l'interface (`[■]` = élément modélisé en 3D).
 | Température à 0 | résistance 4,7 kΩ absente, ou fil de données sur le mauvais GPIO |
 | Buzzer actif alors que tout va bien | module actif à l'état bas : inverser `HIGH` et `LOW` |
 | Page inaccessible depuis le téléphone | couper les données mobiles, rester sur `SmartMotor` |
-| Puce `HORS LIGNE` | l'ESP32 ne répond plus : vérifier l'alimentation et `http://192.168.4.1/data` |
-| Démo OK, données figées en local | page ouverte en `file://` avec `?source=http` : `fetch` est bloqué par l'origine — servir la page en HTTP (`python -m http.server`) |
+| `Liaison en défaut` | l'ESP32 ne répond plus : vérifier l'alimentation et `http://192.168.4.1/data` |
+| USB série absent | navigateur sans Web Serial (Firefox, Safari, mobile) ou page en `http://` distant : utiliser Chrome/Edge, `localhost` ou HTTPS |
+| Wi-Fi / HTTP refusé en HTTPS | contenu mixte : ouvrir la page servie par le banc, ou passer par l'USB |
+| Données figées en local | page ouverte en `file://` : servir la page en HTTP (`python -m http.server`) |
 
 ## 11. Fichiers et développement
 
 ```
-index.html           structure : vue d'ensemble + labo 3D
-styles.css           design system graphite/ambre, panneaux Grafana, terminaux ASCII
-scene3d.js           moteur WebGL 2 porté de smg-3d-lab.html (API SMG3D.create)
-app.js               simulation, seuils, GRAFCET, Grafana, séries, sources, labo
-manifest.webmanifest nom, icônes et couleur de thème pour l'écran d'accueil
-assets/              logo : favicon, icône iOS, icônes 192/512 et version maskable
-README.md            ce document
-docs/                guide ESP32 d'origine, avec ses diagrammes UML (anglais)
-_archive/            v1 de l'interface et smg-3d-lab.html d'origine
+index.html            tout l'interface : styles, polices, Three.js, icônes, scène, logique
+manifest.webmanifest  nom, icônes et couleur de thème (chargé quand la page est en HTTP/S)
+assets/               icônes : favicon, icône iOS, 192/512 et version maskable
+README.md             ce document
+docs/                 captures d'écran et guide ESP32 d'origine (anglais)
+_archive/             v1 et v2 de l'interface, smg-3d-lab.html d'origine
 ```
 
-- **Aucune étape de build** : modifier un fichier puis recharger la page suffit.
-- **LittleFS** : déposer `index.html`, `styles.css`, `scene3d.js`, `app.js`,
-  `manifest.webmanifest` et le dossier `assets/`. Si une icône manque, le navigateur
-  affiche son icône par défaut ; la page reste pleinement fonctionnelle.
-- **Aucun paquet** : pas de `node_modules`, pas de bundler, pas de CDN de framework.
-  Seules les polices viennent de Google Fonts ; hors ligne, la pile système prend le relais.
-- **Cible** : navigateurs WebGL 2 (Chrome, Edge, Firefox, Safari 15+). Sans WebGL 2, un
-  schéma ASCII remplace la scène, le reste est inchangé.
-- **Accessibilité** : navigation clavier complète, focus visible, `Échap` pour fermer le
-  labo, `inert` sur la page derrière la modale, contrastes AA, animations coupées avec
-  `prefers-reduced-motion`.
-
-Intégration continue : le dépôt n'en a pas. Les contrôles avant commit sont :
-`node --check app.js && node --check scene3d.js`, puis un rendu aux largeurs 1440, 1024,
-768 et 390 px.
+- **Aucune étape de build** : modifier `index.html` puis recharger la page suffit.
+- **LittleFS** : déposer `index.html`, `assets/` et `manifest.webmanifest`. L'interface
+  fonctionne sans les icônes ; sans WebGL 2, un message remplace la scène.
+- **Aucun paquet, aucun CDN** : pas de `node_modules`, pas de bundler, pas de Google Fonts.
+  Tout est dans le fichier, y compris les polices et le moteur 3D.
+- **Cible** : navigateurs WebGL 2 (Chrome, Edge, Firefox, Safari 15+).
+- **Contrôles avant commit** : ouvrir la page, vérifier les rendus 1440, 1024, 768, 430 et
+  390 px, et la console (aucune erreur).
 
 ## 12. Références de design
 
-- Scène 3D et panneau Grafana : `smg-3d-lab.html` (fourni), capture Grafana du projet.
+- Scène 3D et dispositions : relevé du banc, captures Grafana du projet.
 - Mobbin : [Better Stack](https://mobbin.com/screens/a6fefc36-f40b-4a53-9bd9-f1199becd668),
   [Sentry](https://mobbin.com/screens/ac81ee7f-550f-4395-aafe-13da3dc10e05),
   [Databricks](https://mobbin.com/screens/07f017b1-eff5-4995-b346-a0cc108b5940),
@@ -407,18 +428,16 @@ Intégration continue : le dépôt n'en a pas. Les contrôles avant commit sont 
 - Awwwards : [data visualization](https://www.awwwards.com/websites/data-visualization/),
   [WhisperNode](https://www.awwwards.com/inspiration/analytics-dashboard-whispernode-1).
 
-Parti pris : salle de contrôle industrielle (graphite, phosphore, ambre réservé aux
-alertes) pour la page, palette Grafana d'origine pour la télémétrie, et une couche ASCII
-— synoptique, GRAFCET, moniteur série, barres de seuil, pied de page — qui reprend la
-culture électronique / automatisme du projet.
+Parti pris : salle de contrôle industrielle — graphite bleuté, ambre réservé aux alertes,
+rouge au critique — et une scène 3D traitée comme une maquette de banc, pas comme un
+gadget.
 
 ## 13. Vérifications effectuées
 
-- Rendu 1440, 1024, 768 et 390 px (émulation CDP), sans débordement horizontal, 0 erreur console.
-- Labo : ouverture par clic souris, bouton et `#labo-3d` ; fermeture par `Échap`, bouton
-  et Précédent ; focus rendu au déclencheur ; page inert pendant le labo.
-- Essai 3 → X3 CRITICAL, mémorisé après l'arrêt, retour X1 après acquittement.
-- Mode HTTP : trames reçues, essais désactivés, synoptique et série à jour.
-- Détection automatique : page servie en HTTP sans paramètre → bascule seule en `ESP32`
-  dès qu'une trame répond ; `file://` et HTTPS restent en simulation.
+- Rendu 1440, 1024, 768, 430 et 390 px (Chrome headless) : aucun débordement horizontal,
+  aucune erreur console, en `file://` comme en HTTP.
+- Essais : Normal → état Normal ; Déséquilibre → vibrations ~0,8 g, état Critique ;
+  Poche chaude → 68 °C en ~10 s, état Critique.
+- Journal et Nomenclature : ouverture, fermeture par `Échap`, persistance des événements
+  dans `localStorage`, export CSV.
 - Déploiement Vercel : <https://gsea2f.vercel.app> (statique, aucun réglage nécessaire).
