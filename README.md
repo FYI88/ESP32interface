@@ -85,12 +85,15 @@ Une seule scène, quatre zones :
 | --- | --- |
 | **Bandeau** | Nom, fiche **ZGB37RG**, état (Normal / Alerte / Critique), liaison · **Journal**, **Nomenclature**, **ESP32** |
 | **Scène 3D** | Banc complet, orbite à la souris ou au doigt, molette pour zoomer, clic sur une pièce → fiche d'inspection ; colonne caméra (recentrer, zoom, rotation automatique, repères, plein écran) |
-| **Télémétrie** | Cinq cartes avec valeur, seuils et sparkline 60 s ; le bouton **Grafana** déplie les jauges à seuils et les courbes détaillées |
+| **Télémétrie** | Cinq cartes avec valeur, seuils et sparkline 60 s ; le bouton **Grafana** déplie les jauges à seuils et les courbes détaillées, et **agrandir** (icône à côté) élargit le panneau jusqu'à 820 px |
 | **Barre du bas** | **Essai** (Normal / Déséquilibre / Poche chaude), **Vitesse simulée** (0–300 tr/min), **Plateau** (Studio / Paillasse), **Disposition** (Compact / Grafana / Immersif) |
 
 Deux boutons de la barre du bas changent le décor sans toucher aux mesures : **Paillasse**
 (plan de travail) ou **Studio** (fond neutre). La disposition **Immersif** masque les
 panneaux ; le bouton flottant ou `Échap` les rétablit.
+
+Les fenêtres gardent leur en-tête fixe et défilent à l'intérieur ; un clic sur le fond les
+ferme, comme il referme la fiche d'inspection ouverte sur la scène.
 
 Le **Journal** conserve les 250 derniers événements dans le navigateur : alertes de seuil,
 essais, connexion, trames reçues ou messages envoyés par le firmware. Filtre par niveau
@@ -452,8 +455,11 @@ gadget.
   aucune erreur console, en `file://` comme en HTTP.
 - Essais : Normal → état Normal ; Déséquilibre → vibrations ~0,8 g, état Critique ;
   Poche chaude → 68 °C en ~10 s, état Critique.
-- Journal et Nomenclature : ouverture, fermeture par `Échap`, persistance des événements
-  dans `localStorage`, export CSV.
+- Journal et Nomenclature : ouverture, fermeture par `Échap` et par clic sur le fond,
+  persistance des événements dans `localStorage`, export CSV.
+- Télémétrie : bascule Grafana, agrandissement à 820 px, retour à la disposition compacte.
+- Fiche d'inspection : ouverture depuis le bandeau ou la scène, fermeture par clic à
+  l'extérieur, second clic sur la même pièce.
 - Seuil d'entrée : mauvais mot de passe → message et focus rendu au champ ; bon mot de
   passe → page interactive (le reste du document était `inert`) ; rechargement sans
   nouvelle demande, nouvel onglet avec demande.
