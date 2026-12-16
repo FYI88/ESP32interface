@@ -306,7 +306,30 @@ body[data-buzzer="muted"] .buzzer .mute { opacity: 1; }
 .gf-pick select option { background: #181b1f; }
 .gf-btn { cursor: pointer; }
 .gf-btn:hover { background: #22252b; }
+.gf-btn:disabled { cursor: not-allowed; opacity: .45; }
 .gf-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--gf-ok); animation: blink 2s ease-in-out infinite alternate; }
+.gf-connect { display: grid; grid-template-columns: minmax(180px, 1fr) minmax(220px, 360px) auto auto; align-items: center; gap: 8px; padding: 10px 2px; border-bottom: 1px solid var(--gf-line); }
+.gf-connect-copy { display: grid; gap: 3px; font-size: 12px; }
+.gf-connect-copy b { color: var(--gf-text); font-weight: 500; }
+.gf-connect-copy span { color: var(--gf-dim); }
+.gf-endpoint input { width: 100%; height: 30px; padding: 0 9px; border: 1px solid var(--gf-line); border-radius: 3px; outline: none; background: #101216; color: var(--gf-text); font: 12px var(--mono); }
+.gf-endpoint input:focus { border-color: #6e9fff; box-shadow: 0 0 0 2px rgba(110, 159, 255, .16); }
+.capture-head { justify-content: space-between; }
+.capture-head h3 { margin: 6px 0 8px; font: 600 14px var(--gf-font); color: #d8d9e0; }
+.capture-panel { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px; }
+.capture-panel b { font-size: 12.5px; font-weight: 500; }
+.capture-panel p { max-width: 720px; margin: 4px 0 0; color: var(--gf-dim); font-size: 12px; line-height: 1.5; }
+.capture-actions { display: flex; flex-wrap: wrap; gap: 6px; flex: none; }
+.capture-view { flex: 1 0 100%; width: 100%; max-height: 360px; overflow: auto; border-top: 1px solid var(--gf-line); }
+.capture-view[hidden] { display: none; }
+.capture-view ol { list-style: none; display: grid; gap: 1px; margin: 0; padding: 4px 0; }
+.capture-view li { display: grid; grid-template-columns: 170px 120px minmax(300px, 1fr); align-items: center; gap: 8px; padding: 7px 4px; border-bottom: 1px solid #22252b; color: var(--gf-dim); font-size: 11.5px; }
+.capture-view time, .capture-view strong { font: 11px var(--mono); color: var(--gf-text); }
+.capture-view strong { color: #9eb0ff; }
+.capture-view details { grid-column: 1 / -1; }
+.capture-view summary { cursor: pointer; color: #6e9fff; }
+.capture-view pre { max-height: 120px; overflow: auto; margin: 5px 0; white-space: pre-wrap; overflow-wrap: anywhere; font: 10.5px/1.5 var(--mono); color: var(--gf-dim); }
+.capture-empty { display: block !important; color: var(--gf-dim) !important; }
 
 .gf-row { padding-top: 4px; }
 .gf-row-head { display: flex; align-items: baseline; gap: 12px; margin: 6px 0 8px; font: inherit; }
@@ -545,6 +568,9 @@ body[data-state="critical"] .gx[data-on] { background: var(--red); box-shadow: 0
   .hero { grid-template-columns: 1fr; }
   .viewport { min-height: 380px; }
   .gf-trend { grid-template-columns: 1fr; }
+  .gf-connect { grid-template-columns: 1fr 1fr; }
+  .gf-connect-copy { grid-column: 1 / -1; }
+  .gf-endpoint { grid-column: 1 / -1; }
   .log { max-height: 300px; }
   .proto-grid { grid-template-columns: 1fr; }
   .nav { display: none; }
@@ -572,6 +598,10 @@ body[data-state="critical"] .gx[data-on] { background: var(--red); box-shadow: 0
   .section-note { display: none; }
   .gf-gauges { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .gf-minis { grid-template-columns: 1fr; }
+  .capture-panel { align-items: flex-start; flex-direction: column; }
+  .capture-actions { width: 100%; }
+  .capture-actions .gf-btn { flex: 1 1 45%; }
+  .capture-view li { grid-template-columns: 1fr; gap: 4px; }
   .chart-wrap { height: 240px; }
   .gf-legend th:nth-child(n+5), .gf-legend td:nth-child(n+5) { display: none; }
   .bom { grid-template-columns: 1fr; }
@@ -588,6 +618,8 @@ body[data-state="critical"] .gx[data-on] { background: var(--red); box-shadow: 0
   .test-btn { grid-column: 2; justify-self: start; }
   .ascii, .serial { font-size: 10.5px; }
   .gf-crumbs { font-size: 12px; }
+  .gf-connect { grid-template-columns: 1fr 1fr; }
+  .gf-endpoint { grid-column: 1 / -1; }
   .lab-top { right: 16px; }
   .lab-state { font-size: 26px; }
 }

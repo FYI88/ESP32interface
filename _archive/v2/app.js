@@ -111,6 +111,13 @@
     sound: false,
     labOpen: false,
   };
+  const CAPTURE_DB = 'smg-telemetry-capture';
+  const CAPTURE_STORE = 'samples';
+  const CAPTURE_LIMIT = 50000;
+  let captureDbPromise = null;
+  let captureActive = false;
+  let captureCount = 0;
+  let captureWrites = 0;
 
   /* ---------- Simulation physique ---------------------------------------- */
 
@@ -249,6 +256,8 @@
     statLast: $('#statLast'), statAvg: $('#statAvg'), statMin: $('#statMin'), statMax: $('#statMax'), statThreshold: $('#statThreshold'),
     chartWrap: $('#chartWrap'), chart: $('#chart'), chartTip: $('#chartTip'),
     log: $('#log'), eventCount: $('#eventCount'), csvBtn: $('#csvBtn'),
+    deviceUrl: $('#deviceUrl'), connectBtn: $('#connectBtn'), demoBtn: $('#demoBtn'), connectionHint: $('#connectionHint'),
+    captureCount: $('#captureCount'), captureStatus: $('#captureStatus'), captureBtn: $('#captureBtn'), captureViewBtn: $('#captureViewBtn'), captureView: $('#captureView'), captureRows: $('#captureRows'), captureExportBtn: $('#captureExportBtn'), captureClearBtn: $('#captureClearBtn'),
     synoptic: $('#synoptic'), grafcet: $('#grafcet'), grafcetTag: $('#grafcetTag'),
     serial: $('#serial'), serialPause: $('#serialPause'), serialClear: $('#serialClear'),
     thresholdBody: $('#thresholdBody'), tests: $('#tests'), benchTag: $('#benchTag'), benchNote: $('#benchNote'), bom: $('#bom'),
@@ -258,6 +267,137 @@
     labEss: $('#labEss'), labPlat: $('#labPlat'), labLay: $('#labLay'),
     labZoomIn: $('#labZoomIn'), labZoomOut: $('#labZoomOut'), labReset: $('#labReset'),
   };
+
+  function captureDb() {
+    if (!('indexedDB' in window)) return Promise.reject(new Error('IndexedDB indisponible'));
+    if (!captureDbPromise) captureDbPromise = new Promise((resolve, reject) => {
+      const req = indexedDB.open(CAPTURE_DB, 1);
+      req.onupgradeneeded = () => req.result.createObjectStore(CAPTURE_STORE, { keyPath: 'id', autoIncrement: true });
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error || new Error('Ouverture du journal impossible'));
+    });
+    return captureDbPromise;
+  }
+  function renderCapture() {
+    el.captureCount.textContent = `${captureCount} trame${captureCount > 1 ? 's' : ''} enregistrée${captureCount > 1 ? 's' : ''}`;
+    el.captureStatus.textContent = captureActive ? `Capture en cours · ${app.source === 'demo' ? 'simulation' : 'ESP32'}` : 'Capture arrêtée';
+    el.captureBtn.textContent = captureActive ? 'Arrêter la capture' : 'Démarrer la capture';
+    el.captureBtn.disabled = !captureActive && captureWrites > 0;
+    el.captureBtn.setAttribute('aria-pressed', String(captureActive));
+    el.captureViewBtn.disabled = captureCount === 0;
+    el.captureExportBtn.disabled = captureCount === 0;
+    el.captureClearBtn.disabled = captureActive || captureWrites > 0 || captureCount === 0;
+  }
+  async function toggleCapture() {
+    if (captureActive) { captureActive = false; renderCapture(); return; }
+    try {
+      const db = await captureDb();
+      const tx = db.transaction(CAPTURE_STORE, 'readonly');
+      const count = await new Promise((resolve, reject) => {
+        const req = tx.objectStore(CAPTURE_STORE).count();
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+      captureCount = count;
+      if (captureCount >= CAPTURE_LIMIT) throw new Error('Limite de 50 000 trames atteinte. Exportez le journal pour continuer.');
+      captureActive = true;
+      renderCapture();
+    } catch (err) {
+      el.captureStatus.textContent = err.message || 'Stockage local indisponible';
+    }
+  }
+  function capturePoint(point) {
+    if (!captureActive) return;
+    if (captureCount + captureWrites >= CAPTURE_LIMIT) {
+      captureActive = false;
+      el.captureStatus.textContent = 'Limite atteinte · exportez le journal';
+      renderCapture();
+      return;
+    }
+    captureWrites += 1;
+    captureDb().then((db) => new Promise((resolve, reject) => {
+      const tx = db.transaction(CAPTURE_STORE, 'readwrite');
+      tx.objectStore(CAPTURE_STORE).add({
+        receivedAt: Date.now(), deviceTimestamp: point.ts, source: app.source, state: app.level,
+        temperature: point.temperature, vibration: point.vibration, current: point.current,
+        voltage: point.voltage, rpm: point.rpm, power: point.voltage * point.current,
+        rawFrame: point.rawFrame || JSON.stringify({ ts: point.ts, temperature: point.temperature, vibration: point.vibration, current: point.current, voltage: point.voltage, rpm: point.rpm }),
+      });
+      tx.oncomplete = resolve;
+      tx.onerror = () => reject(tx.error || new Error('Écriture impossible'));
+      tx.onabort = () => reject(tx.error || new Error('Écriture annulée'));
+    })).then(() => {
+      captureCount += 1;
+      if (captureCount % 10 === 0) {
+        renderCapture();
+        if (!el.captureView.hidden) renderCaptureRows();
+      }
+    }).catch((err) => {
+      captureActive = false;
+      el.captureStatus.textContent = err.message || 'Erreur de stockage';
+      renderCapture();
+    }).finally(() => { captureWrites = Math.max(0, captureWrites - 1); if (!captureWrites) renderCapture(); });
+  }
+  async function exportCapture() {
+    try {
+      const db = await captureDb();
+      const records = await new Promise((resolve, reject) => {
+        const tx = db.transaction(CAPTURE_STORE, 'readonly');
+        const req = tx.objectStore(CAPTURE_STORE).getAll();
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+      if (!records.length) return;
+      const head = 'heure_reception,horodatage_esp32,source,etat,temperature_C,vibration_g,courant_A,tension_V,vitesse_tr_min,puissance_W,trame_json\n';
+      const csvCell = (value) => `"${String(value).replace(/"/g, '""')}"`;
+      const rows = records.map((r) => [new Date(r.receivedAt).toISOString(), new Date(r.deviceTimestamp).toISOString(), r.source, r.state,
+        r.temperature.toFixed(2), r.vibration.toFixed(3), r.current.toFixed(3), r.voltage.toFixed(3), Math.round(r.rpm), r.power.toFixed(2), csvCell(r.rawFrame || '')].join(',')).join('\n');
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob(['\uFEFF', head, rows], { type: 'text/csv;charset=utf-8' }));
+      a.download = `smg-journal-${new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-')}.csv`;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    } catch (err) { el.captureStatus.textContent = err.message || 'Export impossible'; }
+  }
+  async function renderCaptureRows() {
+    try {
+      const db = await captureDb();
+      const records = await new Promise((resolve, reject) => {
+        const tx = db.transaction(CAPTURE_STORE, 'readonly');
+        const req = tx.objectStore(CAPTURE_STORE).getAll();
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+      el.captureRows.innerHTML = records.slice(-100).reverse().map((r) => `
+        <li><time>${esc(new Date(r.receivedAt).toLocaleString('fr-FR'))}</time>
+          <strong>${esc(r.source)} · ${esc(r.state)}</strong>
+          <span>T ${fmt(r.temperature, 1)} °C · Vib. ${fmt(r.vibration, 3)} g · I ${fmt(r.current, 2)} A · U ${fmt(r.voltage, 2)} V · ${fmt(r.rpm, 0)} tr/min · P ${fmt(r.power, 1)} W</span>
+          <details><summary>Trame JSON</summary><pre>${esc(r.rawFrame || '')}</pre></details></li>`).join('') || '<li class="capture-empty">Aucune trame capturée pour le moment.</li>';
+    } catch (err) { el.captureRows.innerHTML = `<li class="capture-empty">${esc(err.message || 'Lecture impossible')}</li>`; }
+  }
+  async function toggleCaptureView() {
+    const show = el.captureView.hidden;
+    el.captureView.hidden = !show;
+    el.captureViewBtn.textContent = show ? 'Masquer les trames' : 'Voir les trames';
+    if (show) await renderCaptureRows();
+  }
+  async function clearCapture() {
+    if (captureActive || captureWrites > 0 || !captureCount || !window.confirm('Effacer toutes les trames enregistrées dans ce navigateur ?')) return;
+    try {
+      const db = await captureDb();
+      await new Promise((resolve, reject) => {
+        const tx = db.transaction(CAPTURE_STORE, 'readwrite');
+        tx.objectStore(CAPTURE_STORE).clear();
+        tx.oncomplete = resolve;
+        tx.onerror = () => reject(tx.error || new Error('Effacement impossible'));
+      });
+      captureCount = 0;
+      el.captureView.hidden = true;
+      el.captureViewBtn.textContent = 'Voir les trames';
+      el.captureRows.textContent = '';
+      renderCapture();
+    } catch (err) { el.captureStatus.textContent = err.message || 'Effacement impossible'; }
+  }
 
   /* ---------- Panneau d'état : mesures en pointillés --------------------- */
 
@@ -992,6 +1132,7 @@
     app.raw = evaluate(point);
     handleTransitions(point);
     applyLevel(point, true);
+    capturePoint(point);
     serialFrame(point);
     updateGauges(point);
     updateThresholds(point);
@@ -1024,7 +1165,7 @@
       current: pick('current', 'courant', 'i'), voltage: pick('voltage', 'tension', 'u'), rpm: pick('rpm', 'speed', 'vitesse'),
     };
     for (const k of RAW_KEYS) if (!Number.isFinite(v[k])) { if (prev[k] != null) v[k] = prev[k]; else return null; }
-    return pt(ts, v);
+    return { ...pt(ts, v), rawFrame: JSON.stringify(raw).slice(0, 4096) };
   }
 
   /* ---------- Sources ---------------------------------------------------- */
@@ -1036,6 +1177,10 @@
     el.linkDetail.textContent = app.online ? detail : 'reconnexion…';
     el.linkChip.classList.toggle('is-offline', !app.online);
     el.footSource.textContent = app.source === 'demo' ? 'mode simulation' : `source ${app.source.toUpperCase()}`;
+    if (el.connectionHint) el.connectionHint.textContent = app.source === 'demo'
+      ? 'Simulation active. Connectez l’ESP32 quand il sera prêt.'
+      : app.online ? `ESP32 ${app.source.toUpperCase()} connecté · mesures reçues en direct.` : 'ESP32 hors ligne. Vérifiez le Wi-Fi et l’adresse /data.';
+    if (captureActive) renderCapture();
   }
   function setOnline(online) {
     if (app.online === online) return;
@@ -1151,6 +1296,11 @@
     let source = asked;
     let live = (asked === 'http' || asked === 'ws') && Boolean(url);
 
+    if (el.deviceUrl) {
+      const espHost = location.hostname === '192.168.4.1';
+      el.deviceUrl.value = url || (espHost ? new URL('data', location.href).href : 'http://192.168.4.1/data');
+    }
+
     if (!asked) {
       const found = await probeLive();
       if (found) { source = 'http'; url = found; live = true; }
@@ -1183,11 +1333,46 @@
     }
     updateCharts(); tickClock();
 
+    try {
+      const db = await captureDb();
+      captureCount = await new Promise((resolve, reject) => {
+        const req = db.transaction(CAPTURE_STORE, 'readonly').objectStore(CAPTURE_STORE).count();
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    } catch { /* le navigateur peut désactiver le stockage local */ }
+    renderCapture();
+
     el.rangeSel.value = String(app.range);
     el.rangeSel.addEventListener('change', () => { app.range = Number(el.rangeSel.value); updateCharts(); });
     el.ackBtn.addEventListener('click', acknowledge);
     el.tests.addEventListener('click', (e) => { const b = e.target.closest('[data-test]'); if (b) setScenario(b.dataset.test); });
     el.csvBtn.addEventListener('click', exportCsv);
+    el.captureBtn.addEventListener('click', toggleCapture);
+    el.captureViewBtn.addEventListener('click', toggleCaptureView);
+    el.captureExportBtn.addEventListener('click', exportCapture);
+    el.captureClearBtn.addEventListener('click', clearCapture);
+    el.connectBtn.addEventListener('click', () => {
+      let endpoint;
+      try { endpoint = new URL(el.deviceUrl.value.trim(), location.href); }
+      catch { el.connectionHint.textContent = 'Adresse invalide. Exemple : http://192.168.4.1/data'; return; }
+      if (!['http:', 'https:'].includes(endpoint.protocol)) { el.connectionHint.textContent = 'Utilisez une adresse HTTP ou HTTPS.'; return; }
+      if (location.protocol === 'https:' && endpoint.protocol === 'http:') {
+        endpoint.pathname = '/'; endpoint.search = ''; endpoint.hash = '';
+        el.connectionHint.textContent = 'Ouverture de l’interface sur le réseau ESP32…';
+        location.assign(endpoint.href);
+        return;
+      }
+      const next = new URL(location.href);
+      next.searchParams.set('source', 'http');
+      next.searchParams.set('url', endpoint.href);
+      location.assign(next.href);
+    });
+    el.demoBtn.addEventListener('click', () => {
+      const next = new URL(location.href);
+      next.searchParams.delete('source'); next.searchParams.delete('url');
+      location.assign(next.pathname + next.search + next.hash);
+    });
     el.openLab.addEventListener('click', openLab);
     el.serialPause.addEventListener('click', () => {
       app.serialPaused = !app.serialPaused;
