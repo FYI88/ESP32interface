@@ -101,6 +101,19 @@ Accessibilité : navigation clavier complète, focus visible, `Échap` pour ferm
 dialogues, contrastes AA, animations coupées avec `prefers-reduced-motion`. Sans WebGL 2,
 la scène est remplacée par un message et la télémétrie reste pleinement utilisable.
 
+### Accès protégé
+
+À l'ouverture, une carte demande un **mot de passe** avant de laisser entrer. Le reste de
+la page est rendu `inert` (ni clic ni tabulation), le champ prend le focus, et la session
+est mémorisée dans `sessionStorage` : un rechargement ne redemande rien, un nouvel onglet
+si. La comparaison ignore les espaces et la casse.
+
+> [!NOTE]
+> Ce seuil est **décoratif**, pas une protection : le mot de passe est écrit dans le
+> `index.html` (constante `PASSWORD`) et une page statique ne cache rien à qui ouvre les
+> outils de développement. Pour le changer, modifier la constante et redéployer ; pour
+> retirer le seuil, supprimer le bloc `#gate` et son script.
+
 ## 4. Du capteur à l'écran
 
 L'ESP32 crée son propre réseau Wi-Fi et sert lui-même la page : aucun routeur, aucun accès
@@ -409,6 +422,7 @@ _archive/             v1 et v2 de l'interface, smg-3d-lab.html d'origine
 ```
 
 - **Aucune étape de build** : modifier `index.html` puis recharger la page suffit.
+- **Seuil d'entrée** : constante `PASSWORD` dans son script, juste avant la scène 3D.
 - **LittleFS** : déposer `index.html`, `assets/` et `manifest.webmanifest`. L'interface
   fonctionne sans les icônes ; sans WebGL 2, un message remplace la scène.
 - **Aucun paquet, aucun CDN** : pas de `node_modules`, pas de bundler, pas de Google Fonts.
@@ -440,4 +454,7 @@ gadget.
   Poche chaude → 68 °C en ~10 s, état Critique.
 - Journal et Nomenclature : ouverture, fermeture par `Échap`, persistance des événements
   dans `localStorage`, export CSV.
+- Seuil d'entrée : mauvais mot de passe → message et focus rendu au champ ; bon mot de
+  passe → page interactive (le reste du document était `inert`) ; rechargement sans
+  nouvelle demande, nouvel onglet avec demande.
 - Déploiement Vercel : <https://gsea2f.vercel.app> (statique, aucun réglage nécessaire).
