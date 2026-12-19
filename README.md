@@ -49,7 +49,9 @@ mêmes valeurs, masse de lestage ou poche chauffante pendant les essais, voyants
 signalisation.
 
 Cinq grandeurs sont suivies : **vitesse**, **tension**, **courant**, **température** et
-**vibrations**, chacune avec sa courbe sur 60 secondes.
+**vibrations**, chacune avec sa courbe. La fenêtre par défaut couvre 60 secondes ; dans la
+disposition Grafana avec graphiques agrandis, un sélecteur choisit **1 min**, **5 min**,
+**15 min** ou **1 h**.
 
 ## 2. Démarrage rapide
 
@@ -85,7 +87,7 @@ Une seule scène, quatre zones :
 | --- | --- |
 | **Bandeau** | Nom, fiche **ZGB37RG**, état (Normal / Alerte / Critique), liaison · **Journal**, **Nomenclature**, **ESP32** |
 | **Scène 3D** | Banc complet, orbite à la souris ou au doigt, molette pour zoomer, clic sur une pièce → fiche d'inspection ; colonne caméra (recentrer, zoom, rotation automatique, repères, plein écran) |
-| **Télémétrie** | Cinq cartes avec valeur, seuils et sparkline 60 s ; le bouton **Grafana** déplie les jauges à seuils et les courbes détaillées, et **agrandir** (icône à côté) élargit le panneau jusqu'à 820 px |
+| **Télémétrie** | Cinq cartes avec valeur, seuils et sparkline 60 s ; le bouton **Grafana** déplie les jauges à seuils et les courbes détaillées, et **agrandir** (icône à côté) élargit le panneau jusqu'à 820 px et affiche le choix de durée des courbes (1 min à 1 h) |
 | **Barre du bas** | **Essai** (Normal / Déséquilibre / Poche chaude), **Vitesse simulée** (0–300 tr/min), **Plateau** (Studio / Paillasse), **Disposition** (Compact / Grafana / Immersif) |
 
 Deux boutons de la barre du bas changent le décor sans toucher aux mesures : **Paillasse**
@@ -95,27 +97,22 @@ panneaux ; le bouton flottant ou `Échap` les rétablit.
 Les fenêtres gardent leur en-tête fixe et défilent à l'intérieur ; un clic sur le fond les
 ferme, comme il referme la fiche d'inspection ouverte sur la scène.
 
-Le **Journal** conserve les 250 derniers événements dans le navigateur : alertes de seuil,
+Le **Journal** conserve les 250 derniers événements dans `localStorage` : alertes de seuil,
 essais, connexion, trames reçues ou messages envoyés par le firmware. Filtre par niveau
-(Informations / Alertes / Erreurs) et **export CSV**. **Nomenclature** liste le matériel du
-banc, chaque ligne ouvrant la fiche 3D correspondante.
+(Informations / Alertes / Erreurs) et **export CSV**. Un panneau **Archives des sessions**
+enregistre en plus, dans IndexedDB (`smg-session-archive`), chaque session avec ses
+événements et ses mesures à 1 Hz ; il permet de choisir une session, d'exporter son
+**Journal CSV** ou ses **Mesures CSV** (séparateur `;`, horodatage ISO) et de demander un
+stockage persistant. Les archives restent locales au navigateur : pensez à exporter.
+**Nomenclature** liste le matériel du banc avec la légende « Configuration du banc » et
+les repères `+` (23 références retenues sur 39) ; chaque ligne ouvre la fiche 3D
+correspondante.
 
 Accessibilité : navigation clavier complète, focus visible, `Échap` pour fermer panneaux et
 dialogues, contrastes AA, animations coupées avec `prefers-reduced-motion`. Sans WebGL 2,
-la scène est remplacée par un message et la télémétrie reste pleinement utilisable.
-
-### Accès protégé
-
-À l'ouverture, une carte demande un **mot de passe** avant de laisser entrer. Le reste de
-la page est rendu `inert` (ni clic ni tabulation), le champ prend le focus, et la session
-est mémorisée dans `sessionStorage` : un rechargement ne redemande rien, un nouvel onglet
-si. La comparaison ignore les espaces et la casse.
-
-> [!NOTE]
-> Ce seuil est **décoratif**, pas une protection : le mot de passe est écrit dans le
-> `index.html` (constante `PASSWORD`) et une page statique ne cache rien à qui ouvre les
-> outils de développement. Pour le changer, modifier la constante et redéployer ; pour
-> retirer le seuil, supprimer le bloc `#gate` et son script.
+la scène est remplacée par un message et la télémétrie reste pleinement utilisable. Les
+graphiques ASCII décoratifs du Journal et de la Nomenclature sont `aria-hidden`,
+purement visuels et figés avec `prefers-reduced-motion`.
 
 ## 4. Du capteur à l'écran
 
@@ -326,24 +323,34 @@ DefaultHeaders::Instance().addHeader("Access-Control-Allow-Origin", "*");
 
 ### Commande moteur (facultatif) — protocole `smg/1`
 
-L'interface est en **lecture seule** par défaut. Pour afficher les commandes **Démarrer**,
-**Arrêter** et la consigne, la télémétrie doit décrire le contrôleur :
+L'interface est en **lecture seule** par défaut. Dans le dialogue de connexion, la section
+**Autorisation de commande USB** demande deux validations pour la session en cours : la
+case « Banc et protections validés par le responsable technique » et la **vitesse maximale
+vérifiée** (plafond de consigne). L'autorisation est oubliée à la déconnexion et n'existe
+qu'en **USB série** ; **Wi-Fi / HTTP reste en lecture seule**.
+
+Le firmware doit transmettre la vitesse, `status=normal` et les champs de sécurité dans
+chaque mesure :
 
 ```json
-{"rpm":0,"control":{"protocol":"smg/1","enabled":true,"running":false,"max_rpm":30,"target_rpm":0}}
+{"rpm":0,"status":"normal","control":{"protocol":"smg/1","enabled":true,"running":false,"max_rpm":30,"target_rpm":0,"interlock_ok":true,"fault":false,"watchdog_enabled":true}}
 ```
 
-Les actions partent en JSON par ligne sur l'USB, ou en `POST` vers le chemin voisin
-(`/api/telemetry` → `/api/control`) :
+Les actions partent en JSON par ligne sur l'USB uniquement :
 
 ```json
-{"protocol":"smg/1","id":".","action":"start","rpm":10}
+{"protocol":"smg/1","id":"…","action":"start","rpm":10}
 ```
 
-`start`, `set_speed` et `stop`. La trame suivante doit renvoyer `ack` (l'`id` reçu),
-`accepted` (booléen) et l'état actualisé. Sans confirmation sous 5 s, vérifier le banc avant
-de se reconnecter. **Déconnecter n'arrête pas le moteur** et le bouton Arrêter ne remplace
-pas l'arrêt d'urgence physique.
+`start`, `set_speed` et `stop` (le curseur seul n'envoie rien ; `start` et `set_speed`
+demandent une confirmation). La trame suivante doit renvoyer dans `control` les champs
+`ack` (l'`id` reçu), `accepted` (booléen) et l'état actualisé. Sans confirmation sous 5 s,
+vérifier le banc avant de se reconnecter. L'interface révoque l'autorisation dès que
+`interlock_ok` n'est plus `true`, que `fault` est vrai, que `watchdog_enabled` n'est plus
+`true`, que `enabled` est faux, que `target_rpm` dépasse le plafond, que `status` n'est
+plus normal ou que la trame ou l'état de sécurité est périmé (3,5 s) ; seule l'action
+**Arrêter** reste alors disponible. **Déconnecter n'arrête pas le moteur** et le bouton
+Arrêter ne remplace pas l'arrêt d'urgence physique.
 
 > Le guide d'origine, avec ses diagrammes UML de déploiement, de séquence et d'états, est
 > conservé tel quel dans [`docs/guide-esp32.en.html`](docs/guide-esp32.en.html) (anglais).
@@ -417,20 +424,23 @@ fenêtre **Nomenclature** de l'interface.
 
 ```
 index.html            tout l'interface : styles, polices, Three.js, icônes, scène, logique
-manifest.webmanifest  nom, icônes et couleur de thème (chargé quand la page est en HTTP/S)
-assets/               icônes : favicon, icône iOS, 192/512 et version maskable
 README.md             ce document
 docs/                 captures d'écran et guide ESP32 d'origine (anglais)
 _archive/             v1 et v2 de l'interface, smg-3d-lab.html d'origine
+manifest.webmanifest  ancien manifeste PWA, plus chargé par la page
+assets/               anciennes icônes PWA, plus référencées par la page
 ```
 
 - **Aucune étape de build** : modifier `index.html` puis recharger la page suffit.
-- **Seuil d'entrée** : constante `PASSWORD` dans son script, juste avant la scène 3D.
-- **LittleFS** : déposer `index.html`, `assets/` et `manifest.webmanifest`. L'interface
-  fonctionne sans les icônes ; sans WebGL 2, un message remplace la scène.
+- **Fichier autonome** : `index.html` ne charge aucun fichier voisin ; le favicon est
+  embarqué en `data:` et la page fonctionne seul, y compris hors ligne.
+- **LittleFS** : seul `index.html` est nécessaire. Sans WebGL 2, un message remplace la
+  scène.
 - **Aucun paquet, aucun CDN** : pas de `node_modules`, pas de bundler, pas de Google Fonts.
   Tout est dans le fichier, y compris les polices et le moteur 3D.
-- **Cible** : navigateurs WebGL 2 (Chrome, Edge, Firefox, Safari 15+).
+- **Cible** : navigateurs WebGL 2 (Chrome, Edge, Firefox, Safari 15+). L'archive de
+  sessions utilise IndexedDB lorsqu'il est disponible ; sinon l'export du journal récent
+  reste possible.
 - **Contrôles avant commit** : ouvrir la page, vérifier les rendus 1440, 1024, 768, 430 et
   390 px, et la console (aucune erreur).
 
@@ -451,16 +461,20 @@ gadget.
 
 ## 13. Vérifications effectuées
 
-- Rendu 1440, 1024, 768, 430 et 390 px (Chrome headless) : aucun débordement horizontal,
-  aucune erreur console, en `file://` comme en HTTP.
+- Rendu 390×844, 360×640, 768×1024 et 1280×720 (Chrome headless) : aucun débordement
+  horizontal, dialogues contenus dans l'écran, aucune erreur console ; avec WebGL
+  désactivé, message de repli et télémétrie toujours active ; avec
+  `prefers-reduced-motion`, aucune animation CSS et ASCII figé.
 - Essais : Normal → état Normal ; Déséquilibre → vibrations ~0,8 g, état Critique ;
   Poche chaude → 68 °C en ~10 s, état Critique.
-- Journal et Nomenclature : ouverture, fermeture par `Échap` et par clic sur le fond,
-  persistance des événements dans `localStorage`, export CSV.
-- Télémétrie : bascule Grafana, agrandissement à 820 px, retour à la disposition compacte.
-- Fiche d'inspection : ouverture depuis le bandeau ou la scène, fermeture par clic à
-  l'extérieur, second clic sur la même pièce.
-- Seuil d'entrée : mauvais mot de passe → message et focus rendu au champ ; bon mot de
-  passe → page interactive (le reste du document était `inert`) ; rechargement sans
-  nouvelle demande, nouvel onglet avec demande.
+- Journal, Nomenclature et Archives : ouverture, fermeture par `Échap`, clic sur le fond et
+  `Entrée`, persistance dans `localStorage`, archive IndexedDB, export CSV, repères de
+  configuration `23 / 39`, canvases ASCII peints.
+- Télémétrie : bascule Grafana, agrandissement à 820 px, sélecteur de durée 1 min / 5 min /
+  15 min / 1 h, retour à la disposition compacte.
+- Commande USB `smg/1` (port série simulé) : lecture seule par défaut, autorisation +
+  plafond, démarrage, consigne, arrêt, ack accepté ou rejeté, révocation sur interlock,
+  défaut, watchdog, dépassement de plafond ou périmètre de 3,5 s, trame hors ligne,
+  expiration à 5 s, et bouton **Arrêter** toujours actif après révocation, blocage ou
+  perte de liaison.
 - Déploiement Vercel : <https://gsea2f.vercel.app> (statique, aucun réglage nécessaire).
