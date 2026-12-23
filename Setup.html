@@ -1,0 +1,50 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Guardian Wi-Fi setup</title>
+<style>
+body{background:#101e2a;color:#edf7ff;font:17px/1.5 system-ui;margin:8vh auto;padding:20px;max-width:490px}
+small,a{color:#6ce9cb}input,button{box-sizing:border-box;display:block;width:100%;margin:6px 0 20px;padding:13px;border:0;border-radius:7px;font:inherit}
+button{background:#6ce9cb;color:#102934;font-weight:700;cursor:pointer}output{overflow-wrap:anywhere}
+</style>
+<small>SMART MOTOR GUARDIAN · WI-FI SETUP</small>
+<h1>Connect your ESP32</h1>
+<p>After uploading GuardianWiFi, close Serial Monitor. Use Chrome or Edge to select the board's USB port. Wi-Fi details go directly over USB and are saved on the board.</p>
+<label>2.4 GHz network<input id="network" value="" maxlength="32"></label>
+<label>Wi-Fi password<input id="pw" type="password" autocomplete="off" maxlength="64"></label>
+<button id="connect">Choose USB port and connect</button>
+<output id="result" aria-live="polite"></output>
+<p>After connection, use the displayed IP as the argument to node Dashboard.cjs. See HANDOFF.md.</p>
+<script>
+const btn=document.querySelector('button'), msg=document.querySelector('output');
+btn.onclick=async()=>{
+ let port,reader,timer;
+ const name=document.querySelector('#network').value, pw=document.querySelector('#pw');
+ const enc=new TextEncoder();
+ if(!navigator.serial){msg.textContent='Open this file in desktop Chrome or Edge.';return}
+ if(!name || enc.encode(name).length>32 || enc.encode(pw.value).length>64 || /[\t\r\n]/.test(name+pw.value)){msg.textContent='Check network name and password length.';return}
+ btn.disabled=true;
+ try{
+  port=await navigator.serial.requestPort();
+  await port.open({baudRate:115200});
+  msg.textContent='Waiting for the ESP32 to start…';
+  await new Promise(r=>setTimeout(r,2600));
+  const writer=port.writable.getWriter();
+  try{await writer.write(enc.encode('WIFI\t'+name+'\t'+pw.value+'\n'))}finally{writer.releaseLock()}
+  pw.value='';
+  reader=port.readable.getReader();
+  timer=setTimeout(()=>reader.cancel(),35000);
+  msg.textContent='Joining Wi-Fi…';
+  let log='',decoder=new TextDecoder();
+  while(true){
+   const {value,done}=await reader.read();
+   if(done)throw Error('No connection confirmed. Check the network, password and installed sketch.');
+   log+=decoder.decode(value,{stream:true});
+   const match=log.match(/JOINING[\s\S]*?URL (http:\/\/[0-9.]+\/telemetry)/);
+   if(match){msg.textContent='Connected. Use the IP from this URL to start the server — '+match[1];break}
+  }
+ }catch(e){msg.textContent=e.message}
+ finally{clearTimeout(timer);reader?.releaseLock();if(port?.readable)await port.close().catch(()=>{});btn.disabled=false}
+};
+</script>
+

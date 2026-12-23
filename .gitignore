@@ -8,3 +8,15 @@ _archive/v1/preview-*.png
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# Device-local pairing and build artifacts
+GuardianWiFi/Pairing.h
+**/build/
+*.bin
+*.elf
+*.map
+*.log
+.env*
+public/
+
+.vercel

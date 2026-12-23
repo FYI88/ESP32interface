@@ -1581,6 +1581,95 @@ body[data-layout="graphs"][data-graph-size="large"] #time-axis {margin-left:122p
 }
 
 
+
+/* Motor inspection: isolated view, with the live drive controls kept accessible. */
+#inside-open,.inside-modes button{color:#9fcaff;min-height:28px;font-size:12px;gap:4px;padding:3px 7px;border:1px solid #9fcaff38;background:#9fcaff0b}
+#inside-open{margin-left:7px;vertical-align:middle}
+.inside-modes{display:flex;gap:5px;margin:6px 0 10px}
+.inside-modes button{flex:1;font:500 11px var(--body);padding:5px 2px;min-height:33px}
+#inside-open:hover,.inside-modes button:hover{background:#9fcaff26}
+body.inside :is(#camera,#telemetry,#hotspots,#restore,#options,#tests,#speed-control,#inspection,header){display:none!important}
+body.inside:not(.an-live) #dock{display:none!important}
+#anatomy{position:absolute;inset:0;z-index:4;pointer-events:none}
+#anatomy .glass{position:absolute;left:50%;transform:translateX(-50%);pointer-events:auto;background:#101b27ed;border:1px solid #9fcaff35;border-radius:12px}
+#an-head{top:clamp(10px,3vh,30px);display:flex;align-items:center;padding:4px;gap:3px;white-space:nowrap}
+#an-head button{font-size:13px;min-height:35px}
+#an-head button[aria-pressed=true]{color:#101c29;background:#9fcaff;font-weight:650}
+#an-back{color:#c0d5e8}#an-reset{padding:6px 10px}
+#an-info{bottom:clamp(12px,3vh,32px);width:min(432px,calc(100vw - 24px));padding:9px 14px 11px;text-align:center}
+.an-live #an-info{bottom:calc(var(--drive-height,64px) + 8px)}
+.an-row,#an-gap{display:flex;align-items:center;gap:8px}
+#an-gap{font-size:12px;color:#c6d9ea;border-bottom:1px solid #9fcaff25;padding:0 0 6px;margin-bottom:4px}
+#an-gap input{min-width:0;flex:1;accent-color:#9fcaff;height:24px;margin:0}
+#an-percent{min-width:45px;font:12px var(--mono)}
+.an-row button{font-size:23px;line-height:1;color:#9fcaff;padding:0 10px}
+#an-part{background:#162536;color:#d8ecff;border:1px solid #9fcaff25;font:600 14px var(--body);flex:1;min-width:0;text-align:center;padding:4px;min-height:32px}
+#an-description{margin:6px 0;color:#e0e8f2;font-size:13px;line-height:1.35;min-height:2.7em}
+#an-info small{color:#9db2c7;font:10px var(--mono)}
+body.inside #tooltip{z-index:7}
+@media(max-width:540px){#inside-open{font-size:11px;min-height:24px;padding:2px 5px}#an-head button{font-size:12px;padding:5px 9px}#an-info{padding:6px 9px 8px}#an-description{font-size:12px}}
+@media(max-height:530px) and (orientation:landscape){#anatomy #an-head{top:6px;left:10px;transform:none}#anatomy #an-info{left:auto;right:8px;bottom:auto;top:8px;transform:none;width:248px;padding:6px 8px}#an-description{font-size:11px}#an-info small{font-size:9px}#an-part{font-size:12px}#an-head button{min-height:29px;padding:3px 6px}}
+
+.kinetic,#rpm-chain{display:flex;justify-content:center;align-items:center;gap:6px}
+.kinetic button{font:500 12px var(--body);min-height:29px;padding:4px 9px;color:#d4e7ff;border:1px solid #9fcaff40;background:#142538ed;border-radius:6px}
+.kinetic button:hover,.kinetic button[aria-pressed=true]{background:#9fcaff;color:#101c29}
+#bench-motion{justify-content:flex-start;margin-top:7px}
+#rpm-chain{font:11px var(--mono);gap:12px;color:#adbed2;margin:7px auto 4px;flex-wrap:wrap}
+#rpm-chain b{color:#9fcaff;font-weight:600}
+@media(max-width:450px),(max-height:530px){.kinetic button{font-size:11px;padding:3px 6px}#rpm-chain{gap:5px;font-size:10px}}
+@media(max-width:660px) and (min-height:581px){
+ body:has(#bench-motion:not([hidden])) #camera{top:130px}
+ body:has(#bench-motion:not([hidden])):is([data-layout="graphs"]) #telemetry{top:130px;max-height:calc(100% - 220px)}
+}
+/* Motor inspector and in-scene view controls */
+#inspection.glass:has(#motor-reference){
+ width:min(280px,calc(100vw - 24px));padding:12px 16px 14px;border-radius:15px;
+ background:linear-gradient(135deg,#192837e8,#0c1723e8);backdrop-filter:blur(17px);
+ border:1px solid #d0e6ff30;box-shadow:0 10px 32px #06121e30,inset 0 1px #fff1;
+ text-shadow:none;font:12px/1.45 var(--body);max-height:min(55vh,420px)
+}
+#inspection:has(#motor-reference) .ascii-backdrop .part-render{opacity:.34;top:50%;left:62%;width:137%}
+#inspection:has(#motor-reference) .eyebrow{font-size:10px;letter-spacing:.07em}
+#inspection:has(#motor-reference) h2{font:600 21px/1.2 var(--body);margin:4px 0 0}
+#inspection:has(#motor-reference) #measurement{margin:1px 0 12px;font-size:12px}
+#inspection #close-inspection{border:none;background:transparent;color:#c4d5e5;border-radius:50%}
+#inspection #close-inspection:hover{background:#fff1}
+#inspection .inside-modes{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:0}
+#inspection .inside-modes button{gap:7px;color:#d6e9fa;font:500 12px var(--body);border:1px solid #bddfff24;border-radius:8px;background:#b7d6ff0d;min-height:34px}
+#inspection .inside-modes svg{color:#9fcaff}
+#inspection .inside-modes button:hover{background:#9fcaff20}
+#inspection .inside-modes [role=switch]{grid-column:1/-1;order:2;justify-content:space-between;background:none;border:none;padding:0;min-height:35px}
+.inside-modes [role=switch]:after{content:'';width:29px;height:16px;border-radius:16px;background:radial-gradient(circle at 8px 50%,#d2e0ee 5px,transparent 6px),#536577}
+.inside-modes [aria-checked=true]:after{background:radial-gradient(circle at 21px 50%,#102337 5px,transparent 6px),#9fcaff}
+#inspection:has(#motor-reference) dl{border-top:1px solid #c2deff22;margin:0;padding:9px 0;gap:6px;font:12px/1.4 var(--body)}
+#inspection:has(#motor-reference) dd{font:500 12px/1.4 var(--mono)}
+#inspection #motor-reference{border-top:1px solid #c2deff22;padding-top:9px;margin:0}
+#motor-reference summary{cursor:pointer}
+#bench-motion{display:inline-flex;align-items:center;padding:3px;gap:3px;border-radius:11px;border:1px solid #dcefff26;background:#101e2ba8;backdrop-filter:blur(14px)}
+.kinetic button,#bench-motion button{border:none;background:transparent;font-size:12px;padding:4px 9px;gap:6px;border-radius:7px;color:#dceaf8}
+#bench-motion button:hover,.kinetic button:hover{background:#def0ff14;color:white}
+#bench-motion .rate[aria-pressed=true],.kinetic .rate[aria-pressed=true]{background:#9fcaff29;color:#badeff}
+.kinetic .rate:before{content:'';width:6px;height:6px;border-radius:50%;background:#8596a7}
+.kinetic .rate[aria-pressed=true]:before{background:#9fcaff;box-shadow:0 0 7px #9fcaff80}
+#bench-close svg{width:13px;height:13px;opacity:.75}
+#inside-open{background:transparent;border:none;color:#b3d9ff;font-family:var(--body);padding:2px 4px}
+:is(#inspection,#bench-motion,#anatomy) button:focus:not(:focus-visible){outline:none;box-shadow:none}
+@media(max-height:580px){#inspection.glass:has(#motor-reference){max-height:calc(100vh - 108px);top:56px}}
+@media(max-width:660px) and (min-height:581px){body:has(#bench-motion:not([hidden])) #camera{top:135px}}
+/* Optional instrumentation is opt-in, including existing saved layouts. */
+body:not([data-show-rpm="true"]) .metric[data-key="rpm"],
+body:not([data-show-vol="true"]) .metric[data-key="vol"],
+body:not([data-show-cur="true"]) .metric[data-key="cur"],
+body:not([data-show-rpm="true"]) #drive-rpm,
+body:not([data-show-speed="true"]) :is(#speed-control,#drive-speed),
+body:not([data-show-graphs="true"]) :is(.graph-tools,#time-axis),
+body:not([data-show-graphs="true"]) #metrics :is(canvas,.threshold),
+body:not([data-show-graphs="true"]) #layouts :is([data-layout="graphs"],#large-graphs){display:none!important}
+#settings-dialog .settings-list{display:grid;gap:14px;margin:16px 0}
+#settings-dialog .settings-list label{display:flex;align-items:center;gap:10px;min-height:32px}
+#settings-dialog input[type="checkbox"]{width:20px;height:20px;accent-color:#9fcaff}
+#settings-dialog :is(#speed-control,#drive-speed){display:flex;align-items:center;gap:10px;margin:12px 0;padding:10px}
+body:not([data-show-graphs="true"]) #metrics .metric{cursor:default}
 </style>
 </head>
 <body data-layout="compact">
@@ -1591,13 +1680,15 @@ body[data-layout="graphs"][data-graph-size="large"] #time-axis {margin-left:122p
   <header>
     <div class="title">
       <div class="heading"><img class="smg-icon" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA1NCI+CjxwYXRoIGZpbGw9IiNGMUYzRjMiIGQ9Ik0xIDQ4IDE1IDZIMjZMMzIgMjYgNDYgNkg1N0w0MyA0OEgzMkwzOSAyNyAyNyA0MyAyMSAyNCAxMyA0OFoiLz4KPHBhdGggZmlsbD0iI0VBQkI4MCIgZD0iTTQ4IDQ4IDU5IDE1IDYzIDI3IDU2IDQ4WiIvPgo8L3N2Zz4K" alt="" width="36" height="36"><h1>Smart Motor Guardian</h1></div>
-      <div class="sub">Banc d’essai <span> / </span><button id="motor-open">ZGB37RG</button></div>
+      <div class="sub">Banc d’essai <span> / </span><button id="motor-open">ZGB37RG</button><button id="inside-open" hidden title="Voir l’intérieur du moteur"><svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="10" cy="10" r="7.6"/><path d="M10 2.4v15.2M10 6 7 3.4M10 10 4 5M10 14 2.4 8M8 17 3 13"/></svg>Intérieur</button></div>
       <div class="status"><span id="health"><i></i><b id="health-text"></b></span><span id="mode-badge"></span></div>
+      <div id="bench-motion" class="kinetic" hidden><button id="bench-close" aria-label="Fermer la coupe" title="Fermer la coupe">Coupe <span data-icon="x"></span></button><button class="rate" title="Ralenti visuel uniquement">Ralenti ×0,1</button></div>
     </div>
     <nav class="glass">
       <button id="journal-nav" aria-label="Journal" title="Journal des événements"><span data-icon="history"></span><span>Journal</span><b id="count"></b></button>
       <button id="inventory" aria-label="Nomenclature" title="Nomenclature"><span data-icon="layers"></span><span>Nomenclature</span></button>
       <button id="connect" aria-label="Connexion ESP32" title="Connexion ESP32"><span data-icon="usb"></span><span id="connect-label">ESP32</span><i id="link-status"></i></button>
+      <button id="settings-open" type="button" aria-label="Paramètres" title="Paramètres"><span data-icon="settings-2"></span><span>Paramètres</span></button>
     </nav>
   </header>
   <aside id="telemetry" class="glass">
@@ -1614,7 +1705,24 @@ body[data-layout="graphs"][data-graph-size="large"] #time-axis {margin-left:122p
     <button id="toggle-tags" title="Repères des composants" aria-label="Repères des composants" aria-pressed="false"><span data-icon="map-pin"></span></button>
     <button id="fullscreen" title="Plein écran" aria-label="Plein écran"><span data-icon="maximize"></span></button>
   </div>
-  <div id="dock">
+  <section id="anatomy" hidden aria-label="Intérieur du motoréducteur">
+  <div id="an-head" class="glass">
+    <button id="an-back" title="Retour au banc (Échap)">‹ Banc</button>
+    <button id="an-cut" aria-pressed="true">Coupe</button><button id="an-explode" aria-pressed="false">Éclaté</button>
+    <button id="an-reset" title="Recentrer le moteur" aria-label="Recentrer le moteur"><span data-icon="focus"></span></button>
+  </div>
+  <div id="an-info" class="glass">
+    <div id="an-motion">
+      <div class="kinetic"><button id="an-bench">Coupe sur le banc</button><button class="rate" title="Ralenti visuel uniquement">Ralenti ×0,1</button></div>
+      <div id="rpm-chain" title="Vitesses du modèle avant ralenti, en tr/min"><span>Rotor <b id="rpm-in"></b></span><span>Interm. <b id="rpm-mid"></b></span><span>Sortie <b id="rpm-out"></b> tr/min</span></div>
+    </div>
+    <div id="an-gap" hidden><label for="an-separation">Écartement</label><input type="range" min="0" max="100" id="an-separation" value="85" aria-label="Écartement des pièces"><output id="an-percent" for="an-separation">85 %</output></div>
+    <div class="an-row"><button id="an-prev" aria-label="Pièce précédente">‹</button><select id="an-part" aria-label="Pièce du moteur"></select><button id="an-next" aria-label="Pièce suivante">›</button></div>
+    <p id="an-description" aria-live="polite"></p>
+    <small>ZGB37RG · Vitesses internes estimées · Rapport illustratif 3,32:1</small>
+  </div>
+</section>
+<div id="dock">
     <div class="glass" id="tests">
       <button id="pause" title="Pause" aria-label="Pause"><span data-icon="pause"></span></button>
       <span class="legend">Essai</span>
@@ -1622,20 +1730,10 @@ body[data-layout="graphs"][data-graph-size="large"] #time-axis {margin-left:122p
       <button data-test="1" aria-pressed="false">Déséquilibre</button>
       <button data-test="2" aria-pressed="false">Poche chaude</button>
     </div>
-    <div class="glass" id="speed-control" title="Plage de simulation 0–300 tr/min, non validée pour le moteur réel">
-      <label for="speed"><span data-icon="gauge"></span><span>Vitesse simulée</span></label>
-      <input id="speed" type="range" min="0" max="300" step="5" value="30" aria-label="Consigne de vitesse simulée en tours par minute">
-      <output id="speed-value" for="speed">30 <small>RPM</small></output>
-    </div>
     <div class="glass" id="drive" hidden>
       <div class="drive-readout"><small id="drive-state" role="status">Connexion…</small><strong id="drive-rpm">— RPM</strong></div>
       <button id="drive-start" type="button" disabled>Démarrer</button>
       <button id="drive-stop" type="button" disabled>Arrêter</button>
-    </div>
-    <div class="glass" id="drive-speed" hidden>
-      <label for="drive-range">Consigne</label>
-      <input id="drive-range" type="range" min="0" max="1" step="1" value="0" disabled>
-      <output id="drive-value" for="drive-range">— RPM</output>
     </div>
     <div class="glass" id="options">
       <button id="surface" title="Changer de plateau"><span data-icon="box"></span><span id="surface-name">Studio</span><span data-icon="chevron-up"></span></button>
@@ -1646,6 +1744,28 @@ body[data-layout="graphs"][data-graph-size="large"] #time-axis {margin-left:122p
   </div>
   <button class="glass" id="restore" title="Rétablir les commandes (Échap)" aria-label="Rétablir les commandes"><span data-icon="eye"></span></button>
 </main>
+<dialog id="settings-dialog" aria-labelledby="settings-heading">
+  <div class="modal-heading"><h2 id="settings-heading">Paramètres</h2><button class="icon-button dialog-close" type="button" data-close-dialog aria-label="Fermer"><span data-icon="x"></span></button></div>
+  <div class="modal-scroll" tabindex="0" aria-label="Options du tableau de bord">
+    <p>Température et vibrations sont toujours visibles. Ajoutez les instruments utiles ; vos choix restent dans ce navigateur.</p>
+    <div class="settings-list">
+      <label><input type="checkbox" id="show-rpm"> Vitesse (tr/min)</label>
+      <label><input type="checkbox" id="show-vol"> Tension (V)</label>
+      <label><input type="checkbox" id="show-cur"> Courant (A)</label>
+      <label><input type="checkbox" id="show-graphs"> Graphiques et disposition Grafana</label>
+      <label><input type="checkbox" id="show-speed"> Réglages de vitesse avancés</label>
+    </div>
+    <p class="form-hint">Une mesure absente du firmware reste « — ». Le firmware GuardianWiFi mesure uniquement la température et les vibrations. Les options d’affichage ne modifient ni les protections ni la puissance du moteur.</p>
+    <div class="glass" id="speed-control" title="Simulation uniquement, sans effet sur le moteur réel">
+      <label for="speed">Vitesse simulée</label><input id="speed" type="range" min="0" max="300" step="5" value="30" aria-label="Vitesse simulée en tours par minute"><output id="speed-value" for="speed">30 <small>RPM</small></output>
+    </div>
+    <div class="glass" id="drive-speed" hidden>
+      <label for="drive-range">Consigne USB</label><input id="drive-range" type="range" min="0" max="1" step="1" value="0" disabled aria-label="Consigne USB en tours par minute"><output id="drive-value" for="drive-range">— RPM</output>
+    </div>
+    <p class="form-hint">Wi-Fi local : Démarrer / Arrêter à pleine puissance, sans réglage de vitesse. USB smg/1 : autorisez la commande dans ESP32, puis choisissez ici une consigne vérifiée avant de démarrer.</p>
+    <button id="settings-reset" class="quiet-button" type="button">Rétablir la vue simple</button>
+  </div>
+</dialog>
 <dialog id="link-dialog" aria-labelledby="link-heading">
   <div class="modal-heading">
     <h2 id="link-heading"><span data-icon="usb"></span> Connexion ESP32</h2>
@@ -1661,7 +1781,7 @@ body[data-layout="graphs"][data-graph-size="large"] #time-axis {margin-left:122p
 <p>Avant de commencer : téléversez un firmware compatible avec la télémétrie JSON de cette interface.</p>
 <strong>Wi-Fi / HTTP</strong><ol><li>Connectez l’ESP32 et votre ordinateur au même réseau Wi-Fi.</li><li>Relevez son adresse IP dans le moniteur série (WiFi.localIP()).</li><li>Sélectionnez Wi-Fi / HTTP et entrez l’URL du firmware, par exemple <code>http://192.168.1.105/telemetry</code>.</li><li>Cliquez sur Connecter. Autorisez l’accès au réseau local si Chrome le demande. Le firmware doit autoriser les requêtes CORS. Sur le site HTTPS, un navigateur compatible peut demander l’autorisation réseau local pour une adresse IP privée ou .local. Sinon utilisez USB ou un service HTTPS de confiance.</li></ol>
 <strong>USB série</strong><ol><li>Branchez l’ESP32 avec un câble USB de données.</li><li>Ouvrez cette interface dans Chrome ou Edge sur ordinateur. Fermez le moniteur série.</li><li>Sélectionnez USB série et le débit du firmware (souvent 115200).</li><li>Cliquez sur Connecter puis choisissez le port ESP32.</li></ol>
-<p>Les mesures réelles remplacent la simulation. Wi-Fi reste en lecture seule. Les commandes USB nécessitent le protocole smg/1 et la validation du banc.</p></section>
+<p>Les mesures réelles remplacent la simulation. Commande Wi-Fi locale à pleine puissance avec confirmation. Les commandes USB nécessitent le protocole smg/1 et la validation du banc.</p></section>
 <form id="link-form">
     <fieldset class="connection-options">
       <legend>Transport</legend>
@@ -1683,7 +1803,7 @@ body[data-layout="graphs"][data-graph-size="large"] #time-axis {margin-left:122p
     <details><summary>Commande moteur · protocole smg/1</summary>
       <p>Lecture seule par défaut. La commande USB doit être autorisée pour la session. Le firmware doit transmettre la vitesse, status=normal et les champs de sécurité dans chaque mesure. Exemple fictif (ajouter "status":"normal" au niveau principal) :</p>
       <code>{"rpm":0,"control":{"protocol":"smg/1","enabled":true,"running":false,"max_rpm":30,"target_rpm":0,"interlock_ok":true,"fault":false,"watchdog_enabled":true}}</code>
-      <p>Envoi USB : JSON par ligne. Actions : start, set_speed, stop. Le curseur seul n’envoie rien. Wi-Fi : lecture seule dans cette version, en attendant un canal de commande authentifié.</p>
+      <p>Envoi USB : JSON par ligne. Actions : start, set_speed, stop. Le curseur seul n’envoie rien. Wi-Fi : démarrage et arrêt depuis le tableau de bord local.</p>
       <code>{"protocol":"smg/1","id":"…","action":"start","rpm":10}</code>
       <p>Dans la télémétrie suivante, renvoyer dans control les champs ack (id reçu), accepted (booléen) et l’état actualisé. Sans confirmation sous 5 s, vérifier le banc avant de se reconnecter.</p>
       <p>Le contrôleur doit valider les limites, gérer les défauts et la perte de liaison. Déconnecter ne commande pas l’arrêt. Le bouton Arrêter ne remplace pas l’arrêt d’urgence physique.</p>
@@ -6281,8 +6401,8 @@ window.SMGArchive = (() => {
       'ZGB37RG',
       'Motoréducteur',
       'ZHENGK · Motoréducteur DC',
-      'Alimentation|12 V DC · 5 A (alimentation du banc, pas un courant moteur validé)',
-      'Sortie communiquée|30 RPM (à vérifier)',
+      'Alim. du banc|12 V DC · 5 A',
+      'Sortie annoncée|30 tr/min*',
       'Réducteur|Métal · Ø 37 mm',
     ],
     wheel: [
@@ -6598,9 +6718,24 @@ window.SMGArchive = (() => {
         ? `<details id="motor-reference"><summary>Fiche technique</summary>
       <p>ZHENG (ZHENGK) · ZGB37RG DC Geared Motor · C12A035</p>
       <p>ZYTD520 · 12 V DC · 5 000 tr/min à vide. Arbre Ø 6 mm, déport 7 mm.</p>
-      <p>Sortie non vérifiée : 30 tr/min communiqués pour ce banc ; ≈ 300 tr/min figure sur la fiche transmise. Le rapport de réduction et la limite réelle doivent être confirmés. La plage de simulation ne constitue pas une autorisation moteur.</p>
+      <p>Les 5 A indiquent la capacité de l’alimentation, pas le courant nominal du moteur.</p><p>* Sortie non vérifiée : 30 tr/min communiqués pour ce banc ; ≈ 300 tr/min figure sur la fiche transmise. Le rapport de réduction et la limite réelle doivent être confirmés. La plage de simulation ne constitue pas une autorisation moteur.</p>
       <a class="ref" href="https://www.zhengkemotor.com/upload/file/201808/1535137080240332.pdf" target="_blank" rel="noopener">Plan constructeur</a></details>`
         : '');
+    if(motor && window.SMGInside){
+      const modes=document.createElement('div'); modes.className='inside-modes';
+      for(const [id,name] of [['cut','Coupe'],['bench','Coupe sur le banc'],['explode','Éclaté']]){
+        const b=document.createElement('button'); b.textContent=name;b.type='button';
+        b.dataset.view=id;
+        if(id==='bench'){
+          b.setAttribute('role','switch');b.setAttribute('aria-checked',window.SMGInside.bench);
+        }else{
+          const glyph=id==='cut'?'<circle cx="10" cy="10" r="7.5"/><path d="M10 2.5v15M10 7 6 4M10 12 3 7M10 17 3 12"/>':'<path d="m10 2 8 4-8 4-8-4zM2 10l8 4 8-4M2 14l8 4 8-4"/>';
+          b.insertAdjacentHTML('afterbegin','<svg aria-hidden="true" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linejoin="round">'+glyph+'</svg>');
+        }
+        b.onclick=()=>window.SMGInside.open(id);modes.append(b);
+      }
+      panel.querySelector('.inspection-head').after(modes);
+    }
     if (motor) $('motor-reference').append($('motor-photo').content.cloneNode(true));
     const measurement = document.createElement('p');
     measurement.className = 'inspect-measure';
@@ -6697,6 +6832,7 @@ window.SMGArchive = (() => {
   metrics.forEach((metric, index) => {
     const button = document.createElement('button');
     button.className = 'metric';
+    button.dataset.key = metric.key;
     button.style.setProperty('--trace', colors[index]);
     button.innerHTML =
       '<span class="metric-label">' +
@@ -6704,6 +6840,7 @@ window.SMGArchive = (() => {
       metric.name +
       '</span><strong></strong><canvas class="trace"></canvas><canvas class="dial" width="180" height="142" aria-hidden="true"></canvas><span class="threshold"></span>';
     button.onclick = () => {
+      if (document.body.dataset.showGraphs !== 'true') return;
       if (state.layout === 'graphs') {
         button.classList.toggle('folded');
         button.setAttribute('aria-expanded', !button.classList.contains('folded'));
@@ -7001,10 +7138,131 @@ window.SMGArchive = (() => {
     return s && !s.stopping && state.status === 'online' && s.motor &&
       Date.now()-s.motor.time < 3500 && Date.now()-(state.stamps.rpm||0)<3500 && Number.isFinite(readMetric('rpm'));
   }
+  let output=null,lastReply=0,own=false,waiting=false,confirmUntil=0,epoch=0
+  const tabId=crypto.randomUUID()
+  const isWiFi=()=>state.session?.url==='http://__ESP32_IP__/telemetry'
+    let diagCapable=false, diagBoot=null,diagSeq=0
+  const reasons=new Map(Object.entries({
+    dashboard:'Bouton Arrêter',button:'Bouton physique',hidden:'Onglet masqué ou fermé',
+    offline:'Télémétrie interrompue',request_failed:'Commande Wi-Fi sans réponse',
+    wifi:'Wi-Fi perdu sur ESP32',timeout:'Signal de maintien absent pendant 3 s',
+    temp_fault:'Sonde de température invalide',vib_fault:'MPU6050 indisponible',vib_stale:'Vibration non actualisée',
+    temp_warning:'Température ≥ 37 °C',temp_critical:'Température ≥ 45 °C',
+    vib_warning:'Vibration ≥ 0,10 g',vib_critical:'Vibration ≥ 0,16 g',interlock:'Protection active',
+    power:'Mise sous tension',brownout:'Chute de tension détectée',external:'Réinitialisation externe',
+    software:'Redémarrage logiciel',watchdog:'Minuteur de surveillance',panic:'Erreur interne'
+  }))
+  const panel=document.createElement('details')
+  panel.style.cssText='position:fixed;z-index:45;left:50%;transform:translateX(-50%);width:min(420px,92vw);background:#101d2af5;color:#ebf3fa;border:1px solid #516172;border-radius:12px;box-shadow:0 6px 22px #0004;font:13px/1.45 system-ui;pointer-events:auto'
+  panel.hidden=true
+  panel.innerHTML='<summary style="cursor:pointer;color:#ffce89;padding:9px 13px">Diagnostic moteur</summary><div style="max-height:28vh;overflow:auto;padding:0 13px 10px"><div style="color:#94bcce">Historique local · heures de réception</div><div id="stop-list"></div></div>'
+  document.body.append(panel)
+  const diagKey='guardian.events.v1'
+  let rows=[]
+  try{rows=JSON.parse(localStorage.getItem(diagKey)||'[]');if(!Array.isArray(rows))rows=[]}catch{}
+  function placePanel(){
+    panel.hidden=!isWiFi()
+    if(!panel.hidden)panel.style.bottom=Math.max(8,innerHeight-$('dock').getBoundingClientRect().top+8)+'px'
+  }
+  function paintHistory(){
+    const list=panel.querySelector('#stop-list')
+    list.replaceChildren()
+    for(const row of rows){
+      const item=document.createElement('div')
+      item.style.cssText='border-top:1px solid #365063;padding:7px 0'
+      item.textContent=row.text
+      list.append(item)
+    }
+    panel.querySelector('summary').textContent=rows[0]?.title||'Diagnostic moteur · Aucun arrêt enregistré'
+  }
+  function diagnostic(title,extra='',id=''){
+    if(id&&rows.some(r=>r.id===id))return
+    const text=new Date().toLocaleString('fr-FR')+' · '+title+(extra?' · '+extra:'')
+    rows.unshift({id,title,text});rows.length=Math.min(rows.length,40)
+    try{localStorage.setItem(diagKey,JSON.stringify(rows))}catch{}
+    paintHistory()
+    log(title+' '+extra,'Diagnostic moteur','info')
+  }
+  function observeMotor(raw){
+    if(!isWiFi())return
+    diagCapable=Number.isInteger(raw.boot)&&Array.isArray(raw.stops)
+    if(!diagCapable)return
+    if(diagBoot!==raw.boot){
+      diagBoot=raw.boot;diagSeq=0
+      diagnostic('ESP32 · '+(reasons.get(raw.reset)||'Cause inconnue'),'Depuis '+Math.floor(raw.uptime/1000)+' s au relevé','boot'+diagBoot)
+    }
+    for(const e of raw.stops){
+      if(!Number.isInteger(e.id)||e.id<=diagSeq)continue
+      diagSeq=e.id
+      const details=[e.remote?'Wi-Fi':'Local',Number.isFinite(e.temp)?e.temp+' °C':'',Number.isFinite(e.vib)?e.vib+' g':'',Number.isFinite(e.gap)?'Dernier maintien il y a '+e.gap+' ms':''].filter(Boolean)
+      diagnostic('Arrêt · '+(reasons.get(e.reason)||'Cause inconnue')+' · '+(e.ms/1000).toFixed(2)+' s',details.join(' · '),diagBoot+'-'+e.id)
+    }
+  }
+  paintHistory()
+  setInterval(placePanel,500)
+  function reportRequest(cmd){
+    diagnostic('Arrêt demandé · '+reasons.get(({X:'dashboard',B:'hidden',L:'offline',F:'request_failed'})[cmd]),'En attente du contrôleur')
+  }
+
+
+  let starting=false
+  function drawMotor(){
+    $('drive').hidden=false;$('drive-speed').hidden=true
+    const fresh=output&&Date.now()-lastReply<1700
+    const ok=fresh&&state.status==='online'&&output.ready&&!output.running&&!waiting
+    $('drive-start').disabled=!ok
+    $('drive-start').textContent=ok&&Date.now()<confirmUntil?'Confirmer':'Démarrer'
+    $('drive-stop').disabled=false
+    $('drive-state').textContent=!fresh?'Non confirmé':output.running?(output.remote?'Marche Wi-Fi':'Marche locale'):output.ready?'À l’arrêt':'Verrouillé'
+    $('drive-rpm').textContent='Pleine puissance'
+    $('drive-start').title='Deux clics pour démarrer à pleine puissance. Vérifier que la zone est libre.'
+  }
+  async function motorRequest(cmd){
+    const e=epoch
+    try{
+      const res=await fetch('/motor/'+cmd,{method:'POST',headers:{'X-Guardian':tabId},signal:AbortSignal.timeout(2100),keepalive:'XBLF'.includes(cmd)})
+      if(!res.ok)throw Error()
+      const data=await res.json()
+      if(e!==epoch)return
+      output=data;lastReply=Date.now()
+      if(cmd==='S')own=data.accepted
+      if(cmd==='H'&&(!data.remote||!data.accepted))own=false
+      if(!data.accepted&&cmd==='S')log('Démarrage refusé','ESP32','warn')
+    }catch{
+      if(e!==epoch)return
+      output=null;own=false;confirmUntil=0
+      if(cmd==='S'||cmd==='H')wifiStop('F')
+    }finally{if(e===epoch){starting=false;waiting=false;if(isWiFi())drawMotor()}}
+  }
+  function wifiStop(c='X'){
+    starting=false;
+    epoch++;own=false;confirmUntil=0;waiting=true;output=null;motorRequest(diagCapable?c:'X');reportRequest(c)
+  }
+  function wifiStart(){
+    if(waiting||!isWiFi()||state.status!=='online'||!output?.ready||output.running||Date.now()-lastReply>1700)return
+    if(confirmUntil-Date.now()>3300)return; if(Date.now()>=confirmUntil){confirmUntil=Date.now()+4000;drawMotor();log('Pleine puissance · vérifier la zone avant de confirmer','ESP32','warn');return}
+    epoch++;confirmUntil=0;waiting=true;starting=true;drawMotor();motorRequest('S')
+  }
+  setInterval(()=>{
+    if(own&&(!isWiFi()||state.status!=='online'||document.hidden)){wifiStop(document.hidden?'B':'L');return}
+    if(isWiFi()&&!waiting&&!document.hidden)motorRequest(own?'H':'P')
+  },650)
+  function leave(){if(own||starting)wifiStop('B');confirmUntil=0}
+  window.addEventListener('pagehide',leave)
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)leave()})
   function renderDrive() {
+    if(isWiFi()){drawMotor();return}
     const live = state.source !== 'demo', s = state.session;
-    $('drive').hidden = $('drive-speed').hidden = !live;
-    if (!live) return;
+    $('drive').hidden = false;
+    $('drive-speed').hidden = !live;
+    if (!live) {
+      $('drive-state').textContent = state.targetRPM > 0 ? 'Simulation · En marche' : 'Simulation · À l’arrêt';
+      $('drive-rpm').textContent = Math.round(readMetric('rpm') || 0) + ' RPM';
+      $('drive-start').textContent = 'Démarrer';
+      $('drive-start').disabled = state.targetRPM > 0;
+      $('drive-stop').disabled = state.targetRPM === 0;
+      return;
+    }
     const m = s?.motor, ready = available(s), pending = s?.pending;
     const allowed = ready && s.authorized && !s.revoked && m.safe && m.enabled && state.health === 0 && Date.now()-(s.healthTime||0)<3500 && !pending && !s.blocked;
     const rpm = readMetric('rpm');
@@ -7085,8 +7343,15 @@ window.SMGArchive = (() => {
     if (available(s) && !$('drive-range').disabled) s.target = $('drive-range').valueAsNumber;
     renderDrive();
   };
-  $('drive-start').onclick = () => driveCommand('start');
-  $('drive-stop').onclick = () => driveCommand('stop');
+  function demoMotor(running) {
+    state.targetRPM = running ? Number($('speed').value) || 30 : 0;
+    state.paused = false;
+    simulation.settling = 5;
+    log(running ? 'Démarrage simulé' : 'Arrêt simulé', 'Simulation');
+    refresh();
+  }
+  $('drive-start').onclick = () => state.source === 'demo' ? demoMotor(true) : isWiFi()?wifiStart():driveCommand('start');
+  $('drive-stop').onclick = () => state.source === 'demo' ? demoMotor(false) : isWiFi()?wifiStop():driveCommand('stop');
 
   function refresh() {
     renderDrive();
@@ -7182,7 +7447,7 @@ window.SMGArchive = (() => {
       log(recovered ? 'Flux ESP32 rétabli' : 'Première trame ESP32 reçue', session.source);
       setLinkError('');
     }
-    driveFrame(session,raw);
+    driveFrame(session,raw); try{observeMotor(raw)}catch(err){console.warn(err)}
     addSample(packet.data, now);
     if(packet.status!==null){session.healthTime=now;if(packet.status!==0 && session.authorized){session.revoked=true;session.target=0;}}
     if (packet.status !== null && state.health !== packet.status) {
@@ -7414,6 +7679,7 @@ window.SMGArchive = (() => {
     drawEvents();SMGArchive.refresh();
   };
   $('inventory').onclick = () => showDialog('inventory-dialog');
+  $('settings-open').onclick = () => showDialog('settings-dialog');
   $('event-filter').onchange = drawEvents;
   $('export-events').onclick = exportEvents;
 
@@ -7431,6 +7697,7 @@ window.SMGArchive = (() => {
     updateTelemetry();
   }
   function setLayout(mode) {
+    if (mode === 'graphs' && document.body.dataset.showGraphs !== 'true') mode = 'compact';
     closeMenus();
     selectPart(null);
     document.body.dataset.layout = state.layout = mode;
@@ -7500,6 +7767,7 @@ window.SMGArchive = (() => {
   document.addEventListener('keydown', (event) => {
     if (event.key !== 'Escape' || document.querySelector('dialog[open]')) return;
     closeMenus();
+    if (window.SMGInside?.active) {window.SMGInside.close();return;}
     if (state.part) selectPart(null);
     else if (document.body.dataset.graphSize === 'large') setGraphSize(false);
     else if (state.layout !== 'compact') setLayout('compact');
@@ -7541,7 +7809,32 @@ window.SMGArchive = (() => {
     refresh();
   };
   renderIcons();
+  const settingsKey = 'guardian.display.v1';
+  const settingsOptions = ['rpm', 'vol', 'cur', 'graphs', 'speed'];
+  function applySettings(saved = {}) {
+    for (const key of settingsOptions) {
+      const checked = saved[key] === true;
+      $('show-' + key).checked = checked;
+      document.body.dataset['show' + key[0].toUpperCase() + key.slice(1)] = String(checked);
+    }
+    for (const button of Object.values(metricButtons)) {
+      button.setAttribute('aria-disabled', String(!saved.graphs));
+      button.tabIndex = saved.graphs ? 0 : -1;
+    }
+    if (!saved.graphs && state.layout === 'graphs') setLayout('compact');
+    updateTelemetry();
+  }
+  function saveSettings(saved) {
+    try { localStorage.setItem(settingsKey, JSON.stringify(saved)); } catch {}
+    applySettings(saved);
+  }
+  for (const key of settingsOptions) $('show-' + key).onchange = () =>
+    saveSettings(Object.fromEntries(settingsOptions.map(key => [key, $('show-' + key).checked])));
+  $('settings-reset').onclick = () => saveSettings({});
   startDemo('Simulation démarrée');
+  let savedSettings = {};
+  try { savedSettings = JSON.parse(localStorage.getItem(settingsKey) || '{}') || {}; } catch {}
+  applySettings(savedSettings);
   setLayout('compact');
   setInterval(() => {
     if(archiveSecond>=0 && Math.floor(Date.now()/1000)>archiveSecond)flushArchiveSample();
@@ -7561,7 +7854,153 @@ window.SMGArchive = (() => {
   new ResizeObserver(() => updateTelemetry()).observe($('metrics'));
 })();
 </script>
-<script>(() => {
+<script>// Illustrative internals. No electrical or physical control side effects.
+function createMotorStudy({T,scene,group,box,cylinder,ring,mesh,screw,standard,mat,aluminum,galvanized,gold}){
+  const pi=Math.PI,tau=2*pi, root=group(scene,0,0,0),assembly=group(root,0,0,0);
+  const parts=[],surfaces=[];
+  function unit(title,desc,travel){
+    const node=group(assembly,0,0,0);node.userData.study=parts.length;
+    parts.push({title,desc,travel,node});return node;
+  }
+  const rear=unit('Flasque arrière','Ferme le moteur et maintient le palier arrière dans l’axe du rotor.',-85);
+  const brushes=unit('Balais et porte-balais','Les contacts en carbone transmettent le courant au collecteur en rotation.',-69);
+  const arm=unit('Rotor bobiné','Le courant dans les bobinages en cuivre produit le couple dans le champ des aimants.',-49);
+  const com=unit('Collecteur','Ses lamelles de cuivre inversent le courant dans les bobines au fil de la rotation.',-55);
+  const shell=unit('Carcasse et aimants','La carcasse porte les aimants permanents. La coupe retire sa partie avant pour révéler le rotor.',8);
+  const support=unit('Palier avant','Guide l’arbre du rotor et sépare le moteur du train de réduction.',18);
+  const housing=unit('Carter du réducteur','Enveloppe le train d’engrenages et protège la transmission.',25);
+  const gears=unit('Train de réduction','Les pignons transmettent la rotation à un axe décalé. Le nombre de dents et le rapport sont illustratifs.',59);
+  const cover=unit('Flasque de sortie','Porte le palier de sortie et les points de fixation du réducteur.',73);
+  const output=unit('Arbre de sortie','Transmet le couple au disque du banc. Le méplat permet de solidariser le moyeu avec l’arbre.',90);
+  const copper=standard(0xe17a38,.69,.28),enamel=standard(0x9a3516,.55,.34),core=standard(0x405367,.68,.34);
+  const bearing=standard(0xa5bbd0,.82,.23),ceramic=standard(0x234952,.34,.4);
+  function disc(g,m,x,r,l,y=0,z=0,n=64){return cylinder(g,m,x,y,z,r,l,'x',n)}
+  function band(g,m,x,r,w,y=0,z=0){return ring(g,m,x,y,z,r,w)}
+  // Extruded annular sectors have actual wall thickness and closed cut faces.
+  function profile(g,m,x,len,shape,bevel=.08,y=0,z=0){
+    const geo=new T.ExtrudeGeometry(shape,{depth:len,curveSegments:48,bevelEnabled:!!bevel,bevelThickness:bevel,bevelSize:bevel,bevelSegments:2});
+    const obj=mesh(g,geo,m,x-len/2,y,z);obj.rotation.y=pi/2;return obj;
+  }
+  function sector(g,m,x,len,r,R,a,b){
+    const shape=new T.Shape(),steps=Math.max(5,Math.ceil((b-a)*16));
+    for(let i=0;i<=steps;i++){const q=a+(b-a)*i/steps;shape[i?'lineTo':'moveTo'](-R*Math.cos(q),R*Math.sin(q));}
+    for(let i=steps;i>=0;i--){const q=a+(b-a)*i/steps;shape.lineTo(-r*Math.cos(q),r*Math.sin(q));}
+    shape.closePath();return profile(g,m,x,len,shape,.035);
+  }
+  function tube(g,m,x,len,r,R,y=0,z=0){
+    const shape=new T.Shape(),hole=new T.Path();shape.absarc(0,0,R,0,tau,false);hole.absarc(0,0,r,0,tau,true);shape.holes.push(hole);
+    return profile(g,m,x,len,shape,.055,y,z);
+  }
+  function sleeve(g,m,x,len,r,R){
+    const start=1.85,end=5.42;
+    sector(g,m,x,len,r,R,start,end);
+    const half=sector(g,m,x,len,r,R,end,start+tau);surfaces.push(half);
+  }
+  function journal(g,x,y,r){
+    tube(g,bearing,x,2.45,r*.77,r,y);tube(g,mat.gunmetal,x,2.1,r*.55,r*.75,y);
+    band(g,gold,x+1.1,r*.67,.18,y);band(g,mat.bright,x+1.22,r*.91,.12,y);
+  }
+  disc(rear,mat.dark,-43.2,14.8,2.6);disc(rear,mat.gunmetal,-41.4,15.83,1);
+  disc(rear,mat.steel,-45.6,5.1,2.35);disc(rear,mat.brass,-47,2.55,.6);
+  for(const sign of [-1,1]){
+    box(rear,mat.brass,-47,5,sign*9,5,2.6,.78);
+    box(rear,sign>0?standard(0x992b21):mat.black,-49.6,5,sign*9,2.4,3,2,.35);
+    box(brushes,ceramic,-36.6,sign*10.7,0,5.6,5.3,5.8,.35);
+    box(brushes,mat.black,-36.6,sign*6.55,0,4.7,3.5,4.1,.16);
+    box(brushes,gold,-36.6,sign*10.5,3,3.9,4.25,.36,.12);
+    for(let j=0;j<4;j++)ring(brushes,mat.bright,-36.6,sign*(9+j*.95),3.4,1.1,.15,'y');
+  }
+  tube(brushes,ceramic,-40,1.25,6.3,13.25);
+  disc(arm,bearing,-20.6,1.65,46);
+  disc(com,mat.dark,-36.3,4.44,6.5);
+  for(let i=0;i<12;i++)sector(com,copper,-36.3,6.1,4.38,4.82,i*tau/12+.035,(i+1)*tau/12-.035);
+  band(com,mat.black,-33.2,4.55,.26);
+  sleeve(shell,aluminum,-21.8,37.4,15.15,16.25);
+  for(const x of [-39.1,-4.5])sleeve(shell,mat.steel,x,.54,16.23,16.56);
+  sector(shell,core,-19.5,26,12.4,15,2,3.39);
+  sector(shell,core,-19.5,26,12.4,15,3.59,5.26);
+  const pole=sector(shell,core,-19.5,26,12.4,15,-.65,1.59);surfaces.push(pole);
+  disc(arm,core,-19.6,6.4,21.8);
+  for(const x of [-31.3,-7.9]){disc(arm,ceramic,x,6.3,1.3);band(arm,gold,x,4.1,.31);}
+  // Wound armature slots: rounded wire loops around the axial teeth.
+  for(let i=0;i<9;i++){
+    const tooth=group(arm,-19.6,0,0);tooth.rotation.x=i*tau/9;
+    box(tooth,core,0,7.65,0,19.4,5.8,2.32,.28);
+    box(tooth,mat.steel,0,11.16,0,19.4,1.1,6.3,.43);
+    for(let j=0;j<6;j++){
+      const w=1.54+j*.202,l=10.1+j*.29,r=8.5+j*.29;
+      const coords=[[-l+1,r,w],[0,r,w],[l-1,r,w],[l+.9,r-.75,w*.75],[l+1.3,r-1.21,0],[l+.9,r-.75,-w*.75],[l-1,r,-w],[0,r,-w],[-l+1,r,-w],[-l-.9,r-.75,-w*.75],[-l-1.3,r-1.21,0],[-l-.9,r-.75,w*.75]];
+      const curve=new T.CatmullRomCurve3(coords.map(p=>new T.Vector3(...p)),true);
+      mesh(tooth,new T.TubeGeometry(curve,52,.213,7,true),j%3===0?enamel:copper);
+    }
+    for(let j=0;j<13;j++)box(tooth,core,-9+j*1.5,11.715,0,.12,.052,5.5);
+  }
+  tube(support,mat.gunmetal,-3.15,1.18,5.1,17.85);journal(support,-3.1,0,5.12);
+  sleeve(housing,galvanized,8.56,21.7,16.92,18.5);
+  for(const x of [-1.8,1,18.85])sleeve(housing,mat.gunmetal,x,.42,18.48,18.76);
+  // Two illustrative pairs sharing an intermediate axle, with 7 mm output offset.
+  const input=group(gears,0,0,0),middle=group(gears,0,-8.5,0),last=group(gears,0,7,0);
+  const spindle=group(output,0,7,0);
+  const counterRatio=-36/26, rotorRatio=-counterRatio*24/10;
+  function turn(angle){
+    arm.rotation.x=com.rotation.x=input.rotation.x=angle*rotorRatio;
+    middle.rotation.x=angle*counterRatio;
+    last.rotation.x=spindle.rotation.x=angle;
+  }
+  function gear(g,x,n,module,len,m,angle){
+    const shape=new T.Shape(),pitch=n*module/2;
+    for(let j=0;j<n;j++)for(const [offset,dr] of [[-.5,-1.13],[-.32,-1.13],[-.15,.89],[.15,.89],[.32,-1.13]]){
+      const a=(j+offset)*tau/n+angle,r=pitch+module*dr;
+      shape[j===0&&offset===-.5?'moveTo':'lineTo'](Math.cos(a)*r,Math.sin(a)*r);
+    }
+    shape.closePath();
+    if(n>20)for(let i=0;i<6;i++){
+      const hole=new T.Path(),a=i*tau/6;hole.absarc(pitch*.61*Math.cos(a),pitch*.61*Math.sin(a),pitch*.149,0,tau,true);shape.holes.push(hole);
+    }
+    profile(g,m,x,len,shape,.014);disc(g,mat.steel,x,pitch*.28,len+.6);
+    band(g,m,x+len/2+.26,pitch*.32,.13);
+    // Contrasting index on the rim and face for tracking turns.
+    box(g,mat.gunmetal,x,0,pitch+.45,len+.06,.38,.055);
+    disc(g,mat.gunmetal,x+len/2+.04,pitch*.062,.09,pitch*.82);
+  }
+  disc(middle,bearing,8,1.45,19.8);
+  gear(input,2.2,10,.5,4,gold,0);gear(middle,2.2,24,.5,4,bearing,0);
+  gear(middle,11.4,26,.5,5.2,gold,0);gear(last,11.4,36,.5,5.2,mat.brass,0);
+  disc(last,bearing,14.8,3.45,2.3);
+  const face=new T.Shape();face.absarc(0,0,18.15,0,tau,false);
+  const bore=new T.Path();bore.absarc(0,7,5.96,0,tau,true);face.holes.push(bore);
+  for(let i=0;i<6;i++){const a=pi/6+i*pi/3,h=new T.Path();h.absarc(15.5*Math.sin(a),15.5*Math.cos(a),1.47,0,tau,true);face.holes.push(h);}
+  profile(cover,aluminum,20.27,1.62,face);band(cover,mat.gunmetal,21.16,17.4,.21);
+  tube(cover,mat.steel,23.29,4.8,4.6,5.93,7);journal(cover,24.66,7,4.61);
+  const shaft=new T.Shape(),a=Math.acos(2.45/3);shaft.absarc(0,0,3,a,tau-a,false);shaft.closePath();
+  profile(spindle,bearing,27.45,22.8,shaft,.07);band(spindle,mat.gunmetal,27,3,.18);
+  box(spindle,mat.gunmetal,32,0,-2.46,10,.65,.05);
+  box(arm,gold,-19.6,11.8,0,17,.12,.75);
+  // Use per-part materials for hover/selection; never tint the original bench.
+  parts.forEach(p=>{const copies=new Map();p.node.traverse(obj=>{
+    if(!obj.isMesh)return;
+    if(!copies.has(obj.material))copies.set(obj.material,obj.material.clone());
+    obj.material=copies.get(obj.material);obj.castShadow=false;obj.receiveShadow=false;
+  });p.materials=[...copies.values()];});
+  function select(id){parts.forEach((p,i)=>p.materials.forEach(m=>{m.emissive.setHex(i===id?0x18436a:0);m.emissiveIntensity=.64;}));}
+  for(const s of surfaces){
+    s.material=s.material.clone();
+    parts[s.parent.userData.study].materials.push(s.material);
+  }
+  function spread(v){
+    parts.forEach(p=>p.node.position.x=p.travel*v);
+    const alpha=Math.max(0,Math.min(1,(v-.60)/.22));
+    for(const s of surfaces){
+      s.visible=alpha>0;
+      s.material.opacity=alpha;
+      s.material.transparent=alpha<1;
+      s.material.depthWrite=alpha>=1;
+    }
+  }
+  return {root,assembly,parts,spread,select,turn,rotorRatio,counterRatio};
+}
+
+(() => {
 const { THREE: T, OrbitControls, RoundedBoxGeometry, RoomEnvironment } = window.ASMG3D;
 
 const { state, tags, selectPart, readMetric } = window.ASMG;
@@ -7815,14 +8254,15 @@ function makeTable() {
 function makeMotor() {
   const motor = group(rig, 0, 25, -10, 'motor');
   marker(motor, 'motor', -15, 17, 4, -94, -76);
-  cylinder(motor, aluminum, -21.75, 0, 0, 16.25, 37.5, 'x', 96);
-  cylinder(motor, mat.gunmetal, -41, 0, 0, 15.85, 2, 'x', 80);
-  cylinder(motor, mat.dark, -43.2, 0, 0, 14.8, 2.6, 'x', 80);
-  cylinder(motor, mat.steel, -45.75, 0, 0, 5.1, 2.5, 'x');
-  cylinder(motor, mat.brass, -47.3, 0, 0, 2.5, 1, 'x');
-  for (const x of [-39.2, -4.5]) ring(motor, mat.steel, x, 0, 0, 16.2, 0.34);
+  const skin=group(motor,0,0,0);
+  cylinder(skin, aluminum, -21.75, 0, 0, 16.25, 37.5, 'x', 96);
+  cylinder(skin, mat.gunmetal, -41, 0, 0, 15.85, 2, 'x', 80);
+  cylinder(skin, mat.dark, -43.2, 0, 0, 14.8, 2.6, 'x', 80);
+  cylinder(skin, mat.steel, -45.75, 0, 0, 5.1, 2.5, 'x');
+  cylinder(skin, mat.brass, -47.3, 0, 0, 2.5, 1, 'x');
+  for (const x of [-39.2, -4.5]) ring(skin, mat.steel, x, 0, 0, 16.2, 0.34);
   for (let i = 0; i < 12; i++) {
-    const vent = group(motor, -36, 0, 0);
+    const vent = group(skin, -36, 0, 0);
     vent.rotation.x = (i * pi) / 6;
     box(vent, mat.dark, 0, 16.2, 0, 5, 0.35, 2.85, 0.15);
     for (let n = -1; n <= 1; n++) box(vent, mat.copper, n * 1.1, 16.39, 0, 0.25, 0.1, 1.95);
@@ -7851,37 +8291,38 @@ function makeMotor() {
     positions.setXYZ(i, positions.getX(i), 16.34 * Math.sin(angle), 16.34 * Math.cos(angle));
   }
   curvedLabel.computeVertexNormals();
-  mesh(motor, curvedLabel, standard(0xffffff, 0.07, 0.69, { map: label }), -18, 0, 0);
+  mesh(skin, curvedLabel, standard(0xffffff, 0.07, 0.69, { map: label }), -18, 0, 0);
   for (const sign of [-1, 1]) {
-    box(motor, mat.brass, -46, 6, sign * 9, 5, 3, 0.8);
-    box(motor, sign > 0 ? standard(red) : mat.black, -48.6, 6, sign * 9, 3.7, 3.3, 2.65, 0.6);
+    box(skin, mat.brass, -46, 6, sign * 9, 5, 3, 0.8);
+    box(skin, sign > 0 ? standard(red) : mat.black, -48.6, 6, sign * 9, 3.7, 3.3, 2.65, 0.6);
   }
   for (const x of [-29.8, -6]) {
     const mount = group(motor, x, 0, 0);
-    cylinder(mount, mat.gunmetal, 0, 0, 0, 17.08, 2.45, 'x', 72);
-    for (const side of [-1, 1]) ring(mount, mat.bright, side * 1.15, 0, 0, 16.92, 0.2);
+    const strap=group(skin,x,0,0);
+    cylinder(strap, mat.gunmetal, 0, 0, 0, 17.08, 2.45, 'x', 72);
+    for (const side of [-1, 1]) ring(strap, mat.bright, side * 1.15, 0, 0, 16.92, 0.2);
     box(mount, mat.anodized, 0, -19, 0, 4.1, 9.5, 29, 1);
     box(mount, mat.anodized, 0, -23.6, 0, 8, 2.8, 42, 0.6);
     for (const side of [-1, 1]) screw(mount, 0, -22.2, side * 18, 1.6);
   }
-  cylinder(motor, mat.dark, -3, 0, 0, 17.9, 0.75, 'x', 80);
-  cylinder(motor, galvanized, 9, 0, 0, 18.5, 23.8, 'x', 96);
+  cylinder(skin, mat.dark, -3, 0, 0, 17.9, 0.75, 'x', 80);
+  cylinder(skin, galvanized, 9, 0, 0, 18.5, 23.8, 'x', 96);
   for (const x of [-2.5, 1, 19.5, 20.85]) {
-    cylinder(motor, mat.gunmetal, x, 0, 0, 18.57, 0.36, 'x', 96);
-    ring(motor, mat.bright, x - 0.28, 0, 0, 18.48, 0.16);
+    cylinder(skin, mat.gunmetal, x, 0, 0, 18.57, 0.36, 'x', 96);
+    ring(skin, mat.bright, x - 0.28, 0, 0, 18.48, 0.16);
   }
-  cylinder(motor, aluminum, 21, 0, 0, 18, 0.3, 'x', 96);
-  ring(motor, mat.gunmetal, 21.14, 0, 0, 15.75, 0.22);
+  cylinder(skin, aluminum, 21, 0, 0, 18, 0.3, 'x', 96);
+  ring(skin, mat.gunmetal, 21.14, 0, 0, 15.75, 0.22);
   for (let i = 0; i < 6; i++) {
     const a = pi / 6 + (i * pi) / 3;
     const y = 15.5 * Math.cos(a),
       z = 15.5 * Math.sin(a);
-    cylinder(motor, mat.dark, 21.23, y, z, 1.58, 0.28, 'x', 24);
-    ring(motor, mat.bright, 21.34, y, z, 1.65, 0.12);
+    cylinder(skin, mat.dark, 21.23, y, z, 1.58, 0.28, 'x', 24);
+    ring(skin, mat.bright, 21.34, y, z, 1.65, 0.12);
   }
-  cylinder(motor, mat.steel, 23.5, 7, 0, 6, 5, 'x', 56);
-  cylinder(motor, mat.black, 26, 7, 0, 4.6, 0.22, 'x');
-  ring(motor, gold, 26.1, 7, 0, 3.76, 0.54);
+  cylinder(skin, mat.steel, 23.5, 7, 0, 6, 5, 'x', 56);
+  cylinder(skin, mat.black, 26, 7, 0, 4.6, 0.22, 'x');
+  ring(skin, gold, 26.1, 7, 0, 3.76, 0.54);
   const probe = group(motor, -17, 16, -3, 'temp');
   cylinder(probe, mat.bright, 0, 1.8, 0, 2.4, 20, 'x', 32);
   cylinder(probe, mat.black, -11.5, 1.8, 0, 2.6, 5, 'x', 32);
@@ -7897,7 +8338,7 @@ function makeMotor() {
   chip(imu, -2, 0, 4.8, 4.8);
   legend(imu, 'GY-521', 3.7, 1.06, 1.9, 6, 2);
   pins(imu, 6, 0.4, -4, 2.45);
-  return { motor, pad };
+  return { motor, pad, skin };
 }
 function makeWheel(motor) {
   // Output shaft, hub, reflective mark and added mass share the same displaced axis.
@@ -7968,7 +8409,7 @@ function makeWheel(motor) {
     const pane = mesh(rig, new T.BoxGeometry(w, h, d), acrylic, x, y, z, false);
     pane.add(new T.LineSegments(new T.EdgesGeometry(pane.geometry), edge));
   }
-  return { wheel, mass };
+  return { wheel, mass, shaft };
 }
 function pcb(g, m, w, d) {
   box(g, m, 0, 0, 0, w, 1.55, d, 0.52);
@@ -8247,12 +8688,15 @@ function initScene(context) {
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = T.PCFShadowMap;
   const scene = new T.Scene();
-  const environment = new RoomEnvironment();
-  const pmrem = new T.PMREMGenerator(renderer);
-  scene.environment = pmrem.fromScene(environment, 0.035).texture;
-  scene.environmentIntensity = 0.5;
-  environment.dispose();
-  pmrem.dispose();
+  let reflectionMap;
+  function restoreLighting(){
+    const environment=new RoomEnvironment(),pmrem=new T.PMREMGenerator(renderer);
+    reflectionMap?.dispose();
+    reflectionMap=pmrem.fromScene(environment,.035);
+    scene.environment=reflectionMap.texture;scene.environmentIntensity=.5;
+    environment.dispose();pmrem.dispose();renderer.shadowMap.needsUpdate=true;
+  }
+  restoreLighting();
   scene.background = new T.Color(0x232c37);
   scene.fog = new T.FogExp2(0x212935, 0.00092);
   scene.add(rig);
@@ -8273,8 +8717,8 @@ function initScene(context) {
   lamp.position.set(-95, 81, -27);
   scene.add(lamp);
   const surface = makeTable();
-  const { motor, pad } = makeMotor();
-  const { wheel, mass } = makeWheel(motor);
+  const { motor, pad, skin } = makeMotor();
+  const { wheel, mass, shaft } = makeWheel(motor);
   const updateOled = electronics();
   installHarness();
   const camera = new T.PerspectiveCamera(34, 1, 0.8, 3500);
@@ -8295,7 +8739,124 @@ function initScene(context) {
   }
   controls.addEventListener('start', () => setOrbit(false));
   $('orbit').onclick = () => setOrbit(!state.orbit);
+  let study=null, focus=false, saved=null, activePiece=-1, fraction=0, goal=0;
+  let lastStudyRender=0,lastStudy=0, needFit=false;
+  const reducedStudy=matchMedia('(prefers-reduced-motion: reduce)');
+  function studyFit(){
+    const w=canvas.clientWidth,h=canvas.clientHeight,portrait=w<h*.85,wide=h<=530&&!portrait;
+    const head=$('an-head').getBoundingClientRect(),foot=$('an-info').getBoundingClientRect();
+    const x0=wide?10:0,x1=wide?foot.left-6:w;
+    const y0=head.bottom+4,y1=wide?h-(state.source==='live'?$('dock').offsetHeight+16:4):foot.top-4;
+    const dx=Math.max(120,x1-x0),dy=Math.max(90,y1-y0);
+    const long=106+fraction*185,short=50+fraction*6;
+    const span=Math.max((portrait?short:long)*w/dx/camera.aspect,(portrait?long:short)*h/dy);
+    const direction=camera.position.clone().sub(controls.target).normalize();
+    const distance=span/(2*Math.tan(camera.fov*pi/360));
+    controls.maxDistance=Math.max(900,distance*2.5);
+    camera.position.copy(controls.target).addScaledVector(direction,distance);
+    study.root.rotation.z=portrait?-pi/2:0;
+    // Compensate perspective: the near end projects farther than the far end.
+    const axial=portrait?-direction.y:direction.x;
+    study.assembly.position.x=5.5-2.5*fraction-axial*(long*.46)**2/distance;
+    camera.zoom=1;
+    camera.setViewOffset(w,h,(w-x0-x1)/2,(h-y0-y1)/2,w,h);
+    controls.update();dirty=true;needFit=false;
+  }
+  function homeStudy(){
+    controls.target.set(0,0,0);
+    camera.position.set(.36,.27,1).normalize().multiplyScalar(230);
+    if(canvas.clientWidth<canvas.clientHeight*.85)camera.position.set(.18,-.34,1).normalize().multiplyScalar(230);
+    studyFit();
+  }
+  function choose(id){
+    activePiece=id;study.select(id);$('an-part').value=String(id);
+    $('an-description').textContent=study.parts[id]?.desc||'Sélectionnez une pièce du moteur pour découvrir son rôle.';
+    dirty=true;
+  }
+  function mode(explode){
+    $('an-cut').setAttribute('aria-pressed',!explode);$('an-explode').setAttribute('aria-pressed',explode);
+    $('an-motion').hidden=explode;$('an-gap').hidden=!explode;goal=explode?Number($('an-separation').value)/100:0;
+    $('an-percent').textContent=$('an-separation').value+' %';
+    needFit=true;dirty=true;
+  }
+  let benchCut=false,slow=false,allowMotion=false;
+  function placeOnBench(on){
+    benchCut=on;
+    $('bench-motion').hidden=!on;
+    skin.visible=shaft.visible=!on;
+    study.select(-1);study.spread(0);
+    study.root.visible=on;
+    if(on){
+      motor.add(study.root);study.root.rotation.z=0;study.assembly.position.x=0;
+      study.turn(phase);
+    }else{
+      scene.add(study.root);slow=false;allowMotion=false;
+    }
+    renderer.shadowMap.needsUpdate=true;dirty=true;
+  }
+  function rateUI(){
+    document.querySelectorAll('.kinetic .rate').forEach(b=>{
+      b.setAttribute('aria-pressed',slow);
+      b.textContent='Ralenti ×0,1';
+    });
+  }
+  document.querySelectorAll('.kinetic .rate').forEach(b=>b.onclick=()=>{
+    slow=!slow;allowMotion=true;rateUI();dirty=true;
+  });
+  $('bench-close').onclick=()=>{placeOnBench(false);rateUI();};
+  $('an-bench').onclick=()=>{benchCut=true;exit();};
+  function enter(type){
+    if(focus)return;
+    if(!study){
+      study=createMotorStudy({T,scene,group,box,cylinder,ring,mesh,screw,standard,mat,aluminum,galvanized,gold});
+      const list=$('an-part');list.add(new Option('Vue d’ensemble','-1'));
+      study.parts.forEach((p,i)=>list.add(new Option(p.title,String(i))));
+    }
+    if(type==='bench'){selectPart(null);placeOnBench(!benchCut);rateUI();return;}
+    scene.add(study.root);rateUI();
+    saved={eye:camera.position.clone(),target:controls.target.clone(),max:controls.maxDistance,orbit:state.orbit,w:canvas.clientWidth,h:canvas.clientHeight};
+    focus=true;setOrbit(false);selectPart(null);hideTip();
+    document.body.classList.add('inside');document.body.classList.toggle('an-live',state.source==='live');
+    $('anatomy').hidden=false;rig.visible=false;study.root.visible=true;
+    if(state.source==='live')$('anatomy').style.setProperty('--drive-height',(innerHeight-$('dock').getBoundingClientRect().top)+'px');
+    fraction=0;study.spread(0);mode(type==='explode');choose(-1);
+    controls.minDistance=21;controls.maxPolarAngle=pi-.03;
+    homeStudy();lastStudy=performance.now();$('an-back').focus({preventScroll:true});
+  }
+  function exit(){
+    if(!focus)return;
+    focus=false;hideTip();study.root.visible=false;rig.visible=true;
+    $('anatomy').hidden=true;document.body.classList.remove('inside','an-live');
+    placeOnBench(benchCut);rateUI();
+    controls.minDistance=46;controls.maxPolarAngle=pi*.51;controls.maxDistance=saved.max;
+    camera.position.copy(saved.eye);controls.target.copy(saved.target);
+    if(saved.w!==canvas.clientWidth||saved.h!==canvas.clientHeight)reset();
+    controls.update();setOrbit(saved.orbit);renderer.shadowMap.needsUpdate=true;
+    signature='';dirty=true;$('inside-open').focus({preventScroll:true});
+  }
+  function drawStudy(now){
+    const dt=Math.min(.08,Math.max(0,(now-lastStudy)/1000));lastStudy=now;
+    if(fraction!==goal){
+      const step=reducedStudy.matches?1:dt*1.35;
+      fraction+=Math.sign(goal-fraction)*Math.min(step,Math.abs(goal-fraction));
+      if(Math.abs(goal-fraction)<.0001)fraction=goal;
+      study.spread(fraction);needFit=true;
+    }
+    if(needFit)studyFit();
+    controls.update(dt);
+    if(dirty){renderer.render(scene,camera);dirty=false;}
+  }
+  window.SMGInside={open:enter,close:exit,get active(){return focus;},get bench(){return benchCut;}};
+  $('inside-open').hidden=false;$('inside-open').onclick=()=>enter('cut');
+  $('an-back').onclick=exit;$('an-reset').onclick=homeStudy;
+  $('an-cut').onclick=()=>mode(false);$('an-explode').onclick=()=>mode(true);
+  $('an-separation').oninput=()=>mode(true);
+  $('an-part').onchange=e=>choose(Number(e.target.value));
+  $('an-prev').onclick=()=>choose(activePiece===-1?study.parts.length-1:(activePiece+study.parts.length-1)%study.parts.length);
+  $('an-next').onclick=()=>choose((activePiece+1)%study.parts.length);
+
   function reset() {
+    if(focus){homeStudy();return;}
     controls.target.set(0, 12, 6);
     const span = Math.max(151, (canvas.clientWidth <= 800 ? 202 : 240) / camera.aspect);
     controls.maxDistance = Math.max(685, span * 2.15);
@@ -8350,6 +8911,13 @@ function initScene(context) {
       ),
       camera,
     );
+    if(focus){
+      for(const {object} of ray.intersectObject(study.root,true)){
+        if(!object.visible)continue;
+        for(let n=object;n;n=n.parent)if(n.userData.study!==undefined)return n.userData.study;
+      }
+      return -1;
+    }
     for (const { object } of ray.intersectObject(rig, true)) {
       if (!object.isMesh || object.material.transparent) continue;
       let id,
@@ -8366,7 +8934,7 @@ function initScene(context) {
     start = e.button === 0 && e.isPrimary ? [e.clientX, e.clientY] : null;
   });
   canvas.addEventListener('pointerup', (e) => {
-    if (start && Math.hypot(e.clientX - start[0], e.clientY - start[1]) < 6) { const id = pick(e); selectPart(id === state.part ? null : id, true); }
+    if (start && Math.hypot(e.clientX - start[0], e.clientY - start[1]) < 6) { const id = pick(e); if(focus)choose(id===activePiece?-1:id);else selectPart(id === state.part ? null : id, true); }
     start = null;
   });
   const tooltip = $('tooltip');
@@ -8383,11 +8951,11 @@ function initScene(context) {
     cancelAnimationFrame(hoverFrame);
     hoverFrame = requestAnimationFrame(() => {
       const id = pick(e);
-      if (!id || state.part === id) {
+      if (focus ? id<0 : (!id || state.part === id)) {
         hideTip();
         return;
       }
-      tooltip.textContent = tags[id].textContent;
+      tooltip.textContent = focus ? study.parts[id].title : tags[id].textContent;
       tooltip.hidden = false;
       tooltip.style.left = Math.min(innerWidth - tooltip.offsetWidth - 8, e.clientX + 14) + 'px';
       tooltip.style.top = (e.clientY < 45 ? e.clientY + 16 : e.clientY - 37) + 'px';
@@ -8451,6 +9019,7 @@ function initScene(context) {
     $('scene-error').hidden = false;
   });
   canvas.addEventListener('webglcontextrestored', () => {
+    restoreLighting();
     lost = false;
     dirty = true;
     $('scene-error').hidden = true;
@@ -8463,10 +9032,29 @@ function initScene(context) {
     }
     const dt = (now - then) / 1000;
     then = now;
+
     const demo = state.source === 'demo';
     const rpm = readMetric('rpm') || 0;
-    const running = !state.paused && !reduced.matches && rpm !== 0;
-    if (running) phase = (phase + (dt * rpm * pi) / 30) % (pi * 2);
+    const inspecting=focus||benchCut;
+    const running=!state.paused && (!reduced.matches || (inspecting && allowMotion)) && rpm!==0;
+    // 65 output revolutions give exactly 90 countershaft and 216 rotor turns.
+    // Never wrap at one output turn: fractional ratios would jump.
+    if(running)phase=(phase+dt*rpm*pi/30*(slow ? 0.1 : 1))%(130*pi);
+    if(inspecting){
+      if(!focus || (!$('an-motion').hidden && fraction===0)){
+        study.turn(phase);
+        if(focus && running && now-lastStudyRender>=1000/45){dirty=true;lastStudyRender=now;}
+      }
+      if(focus){
+        if(!$('an-motion').hidden){
+          for(const [key,value] of [['rpm-in',rpm*study.rotorRatio],['rpm-mid',rpm*study.counterRatio],['rpm-out',rpm]]){
+            const el=$(key),str=readMetric('rpm')==null?'—':String(Math.round(value));
+            if(el.textContent!==str)el.textContent=str;
+          }
+        }
+        drawStudy(now);return;
+      }
+    }
     const signatureNow = [
       state.surface,
       state.part,
@@ -8697,5 +9285,16 @@ try {
   motion.addEventListener?.('change',sync);
 })();
 </script>
-</body>
+<script>
+window.addEventListener('load',()=>{
+if(location.origin!=='http://127.0.0.1:8765'||'__ESP32_IP__'.startsWith('__'))return;
+const radio=document.querySelector('input[name=transport][value=http]');
+radio.checked=true;radio.dispatchEvent(new Event('change',{bubbles:true}));
+document.getElementById('endpoint').value='http://__ESP32_IP__/telemetry';
+document.getElementById('link-form').requestSubmit();
+let last='';
+setInterval(()=>{const state=document.getElementById('connect-label').textContent+' / '+document.getElementById('drive-state').textContent+' / '+(document.querySelector('#stop-list')?.parentElement.parentElement.querySelector('summary').textContent||'');
+if(state!==last){last=state;fetch('/state',{method:'POST',body:state})}},1000)
+})
+</script></body>
 </html>

@@ -1,5 +1,49 @@
 # Smart Motor Guardian
 
+## Version actuelle — GuardianWiFi
+
+**Démo : <https://gsea2f.vercel.app> · Guide matériel actuel : [HANDOFF.md](HANDOFF.md)**
+
+La vue initiale affiche uniquement **température et vibrations**, sans courbes ni
+Grafana. **Démarrer / Arrêter**, la connexion **ESP32**, le journal et la configuration
+restent disponibles. En démo, les boutons commandent seulement la simulation.
+
+Ouvrez **Paramètres** pour ajouter la vitesse, la tension, le courant, les graphiques /
+Grafana ou les réglages de vitesse avancés. Les choix restent dans ce navigateur ;
+**Rétablir la vue simple** les désactive. Une option d’affichage n’ajoute pas de capteur :
+le firmware GuardianWiFi ne fournit ni RPM mesuré, ni tension, ni courant.
+
+### Utilisation locale du nouveau firmware
+
+1. Installez Node.js 24 et lancez `node test.cjs`.
+2. Suivez [HANDOFF.md](HANDOFF.md) pour le câblage, l’appairage et le téléversement.
+3. Sur le PC opérateur : `node Dashboard.cjs <adresse-IPv4-ESP32>`.
+4. Ouvrez `http://127.0.0.1:8765/wifi` dans Chrome ou Edge.
+
+**Sécurité : prototype de banc.** Le démarrage Wi-Fi demande confirmation et fonctionne
+à pleine puissance ; aucun réglage de vitesse n’est prévu dans ce firmware. Gardez les
+protections, les arrêts sur défaut et le dispositif d’arrêt physique. N’exposez jamais
+le serveur local ni `GuardianWiFi/Pairing.h` sur Internet. N’utilisez pas la démo comme
+arrêt d’urgence. Aucun nouvel essai sur matériel réel n’est validé par cette mise à jour.
+
+### Publication et vérification
+
+- `node test.cjs` : diagnostics et préférences d’affichage hors ligne.
+- `node browser-test.cjs` avec Playwright installé : tests du navigateur sans matériel.
+- `node build.cjs` : copie uniquement `index.html` vers `public/` pour Vercel.
+- `vercel.json` publie exclusivement `public/`, pas le firmware, le serveur local ou les clés.
+- La page publique démarre en simulation, sans connexion automatique à une adresse locale.
+- La commande USB historique `smg/1` reste soumise à son autorisation et à ses vérifications ;
+  la consigne avancée est disponible dans Paramètres, pas dans la barre principale.
+
+---
+
+## Documentation historique de l’interface précédente
+
+**Les sections ci-dessous décrivent l’ancienne configuration multi-capteurs et l’ancien
+firmware. Leurs broches, seuils et instructions ne s’appliquent pas à GuardianWiFi :
+utilisez [HANDOFF.md](HANDOFF.md), qui fait foi pour la version actuelle.**
+
 [![Démo en ligne](https://img.shields.io/badge/d%C3%A9mo-gsea2f.vercel.app-ffa62b?logo=vercel&logoColor=1a1a1a)](https://gsea2f.vercel.app)
 [![Stars](https://img.shields.io/github/stars/FYI88/ESP32interface?label=stars&color=42e3a4)](https://github.com/FYI88/ESP32interface/stargazers)
 [![Dernier commit](https://img.shields.io/github/last-commit/FYI88/ESP32interface?label=dernier%20commit&color=69c8ff)](https://github.com/FYI88/ESP32interface/commits/main)
