@@ -4,13 +4,17 @@
 
 **Démo : <https://gsea2f.vercel.app> · Guide matériel actuel : [HANDOFF.md](HANDOFF.md)**
 
-La vue initiale affiche uniquement **température et vibrations**, sans courbes ni
-Grafana. **Démarrer / Arrêter**, la connexion **ESP32**, le journal et la configuration
+La vue initiale affiche uniquement **température et vibrations**, avec leurs courbes.
+Le bouton **Grafana** affiche ces deux mesures uniquement ; le bouton d’agrandissement
+permet d’étendre le panneau et de choisir la durée des courbes.
+**Démarrer / Arrêter**, la connexion **ESP32**, le journal et la configuration
 restent disponibles. En démo, les boutons commandent seulement la simulation.
 
 Ouvrez **Paramètres** pour ajouter la vitesse, la tension, le courant, les graphiques /
 Grafana ou les réglages de vitesse avancés. Les choix restent dans ce navigateur ;
-**Rétablir la vue simple** les désactive. Une option d’affichage n’ajoute pas de capteur :
+**Rétablir la vue simple** rétablit température et vibrations avec leurs graphiques.
+Les mesures optionnelles restent numériques ; Grafana est réservé à température et vibrations.
+Une option d’affichage n’ajoute pas de capteur :
 le firmware GuardianWiFi ne fournit ni RPM mesuré, ni tension, ni courant.
 
 ### Utilisation locale du nouveau firmware

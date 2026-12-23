@@ -1670,6 +1670,8 @@ body:not([data-show-graphs="true"]) #layouts :is([data-layout="graphs"],#large-g
 #settings-dialog input[type="checkbox"]{width:20px;height:20px;accent-color:#9fcaff}
 #settings-dialog :is(#speed-control,#drive-speed){display:flex;align-items:center;gap:10px;margin:12px 0;padding:10px}
 body:not([data-show-graphs="true"]) #metrics .metric{cursor:default}
+body[data-layout="graphs"] #metrics .metric:is([data-key="rpm"],[data-key="vol"],[data-key="cur"]){display:none!important}
+#metrics .metric:is([data-key="rpm"],[data-key="vol"],[data-key="cur"]) canvas{display:none!important}
 </style>
 </head>
 <body data-layout="compact">
@@ -1752,7 +1754,7 @@ body:not([data-show-graphs="true"]) #metrics .metric{cursor:default}
       <label><input type="checkbox" id="show-rpm"> Vitesse (tr/min)</label>
       <label><input type="checkbox" id="show-vol"> Tension (V)</label>
       <label><input type="checkbox" id="show-cur"> Courant (A)</label>
-      <label><input type="checkbox" id="show-graphs"> Graphiques et disposition Grafana</label>
+      <label><input type="checkbox" id="show-graphs" checked> Graphiques et Grafana · température et vibrations uniquement</label>
       <label><input type="checkbox" id="show-speed"> Réglages de vitesse avancés</label>
     </div>
     <p class="form-hint">Une mesure absente du firmware reste « — ». Le firmware GuardianWiFi mesure uniquement la température et les vibrations. Les options d’affichage ne modifient ni les protections ni la puissance du moteur.</p>
@@ -6840,7 +6842,7 @@ window.SMGArchive = (() => {
       metric.name +
       '</span><strong></strong><canvas class="trace"></canvas><canvas class="dial" width="180" height="142" aria-hidden="true"></canvas><span class="threshold"></span>';
     button.onclick = () => {
-      if (document.body.dataset.showGraphs !== 'true') return;
+      if (document.body.dataset.showGraphs !== 'true' || !['temp', 'vib'].includes(metric.key)) return;
       if (state.layout === 'graphs') {
         button.classList.toggle('folded');
         button.setAttribute('aria-expanded', !button.classList.contains('folded'));
@@ -7809,19 +7811,20 @@ window.SMGArchive = (() => {
     refresh();
   };
   renderIcons();
-  const settingsKey = 'guardian.display.v1';
+  const settingsKey = 'guardian.display.v2';
   const settingsOptions = ['rpm', 'vol', 'cur', 'graphs', 'speed'];
   function applySettings(saved = {}) {
     for (const key of settingsOptions) {
-      const checked = saved[key] === true;
+      const checked = key === 'graphs' ? saved[key] !== false : saved[key] === true;
       $('show-' + key).checked = checked;
       document.body.dataset['show' + key[0].toUpperCase() + key.slice(1)] = String(checked);
     }
     for (const button of Object.values(metricButtons)) {
-      button.setAttribute('aria-disabled', String(!saved.graphs));
-      button.tabIndex = saved.graphs ? 0 : -1;
+      const graphEnabled = $('show-graphs').checked && ['temp', 'vib'].includes(button.dataset.key);
+      button.setAttribute('aria-disabled', String(!graphEnabled));
+      button.tabIndex = graphEnabled ? 0 : -1;
     }
-    if (!saved.graphs && state.layout === 'graphs') setLayout('compact');
+    if (!$('show-graphs').checked && state.layout === 'graphs') setLayout('compact');
     updateTelemetry();
   }
   function saveSettings(saved) {
